@@ -7,7 +7,6 @@ import { CandidateLayout } from "@/layouts/CandidateLayout";
 import { LandingPage } from "@/pages/LandingPage";
 import {
   ForgotPasswordPage,
-  RegisterPage,
   ResetPasswordPage,
   VerifyEmailPage,
 } from "@/pages/AuthPages";
@@ -78,13 +77,13 @@ export function App() {
         {/* Dedicated Portal Auth Pages */}
         <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route path="/recruiter/login" element={<RecruiterLoginPage />} />
-        <Route path="/recruiter/register" element={<RegisterPage />} />
+        <Route path="/recruiter/register" element={<Navigate to="/recruiter/login" replace />} />
         <Route path="/candidate/login" element={<CandidateLoginPage />} />
         <Route path="/candidate/register" element={<CandidateRegisterPage />} />
 
         {/* Legacy auth redirects */}
         <Route path="/login" element={<Navigate to="/recruiter/login" replace />} />
-        <Route path="/register" element={<Navigate to="/recruiter/register" replace />} />
+        <Route path="/register" element={<Navigate to="/candidate/register" replace />} />
 
         {/* 1. Recruiter Portal */}
         <Route

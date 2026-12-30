@@ -66,16 +66,22 @@ def _send_verification_email(user: CustomUser):
 
 
 class RegisterView(APIView):
+    """Public recruiter registration is disabled so recruiter/admin access stays strictly locked."""
     permission_classes = [permissions.AllowAny]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth"
 
     def post(self, request):
-        serializer = RegisterSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        user = serializer.save()
-        _send_verification_email(user)
-        return Response(_issue_tokens(user), status=status.HTTP_201_CREATED)
+        return Response(
+            {
+                "detail": (
+                    "Public recruiter registration is disabled. "
+                    "Recruiter and Administrator portals require authorized unique credentials. "
+                    "If you are a job seeker, please register at /candidate/register."
+                )
+            },
+            status=status.HTTP_403_FORBIDDEN,
+        )
 
 
 class CandidateRegisterView(APIView):
@@ -451,13 +457,24 @@ class GoogleAuthView(APIView):
 
         with transaction.atomic():
             user = CustomUser.objects.filter(email=email).first()
+            if user and user.role != CustomUser.ROLE_CANDIDATE:
+                return Response(
+                    {
+                        "detail": (
+                            "Google Sign-In is disabled for Administrator and Recruiter accounts. "
+                            "Please sign in with your unique email and password on the dedicated portal."
+                        )
+                    },
+                    status=status.HTTP_403_FORBIDDEN,
+                )
             if not user:
-                org_name = serializer.validated_data.get("organization_name") or f"{info.get('name', 'Recruiter')}'s Workspace"
-                org = Organization.objects.create(name=org_name)
+                org = Organization.objects.order_by("created_at").first() or Organization.objects.create(
+                    name="TalentLens Candidate Network"
+                )
                 user = CustomUser.objects.create_user(
                     email=email,
                     full_name=info.get("name", email.split("@")[0]),
-                    role=CustomUser.ROLE_RECRUITER,
+                    role=CustomUser.ROLE_CANDIDATE,
                     organization=org,
                     is_email_verified=True,
                     auth_provider="google",
@@ -465,7 +482,7 @@ class GoogleAuthView(APIView):
                     agreed_to_terms=True,
                 )
                 OrganizationMembership.objects.create(
-                    organization=org, user=user, role=OrganizationMembership.ROLE_RECRUITER, is_primary=True
+                    organization=org, user=user, role=OrganizationMembership.ROLE_CANDIDATE, is_primary=True
                 )
                 UserProfile.objects.create(user=user)
             if not user.is_active:

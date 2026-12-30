@@ -223,14 +223,8 @@ export function RecruiterLoginPage() {
             </form>
           ) : (
             <>
-              <GoogleSignInButton onSuccess={(role) => navigate(role === "admin" ? "/admin/dashboard" : role === "candidate" ? "/candidate/dashboard" : "/recruiter/dashboard")} />
-              <div className="relative flex items-center py-1">
-                <div className="flex-grow border-t border-border" />
-                <span className="mx-3 font-mono text-[10px] uppercase text-muted-foreground">or continue with email</span>
-                <div className="flex-grow border-t border-border" />
-              </div>
               <form onSubmit={submitCredentials} className="space-y-4">
-                <Input id="recruiter-email" name="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="recruiter@company.com" className="h-11 rounded-xl" />
+                <Input id="recruiter-email" name="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Authorized recruiter email" className="h-11 rounded-xl" />
                 <div className="relative">
                   <Input id="recruiter-password" name="password" type={showPw ? "text" : "password"} autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" className="h-11 rounded-xl pr-10" />
                   <button type="button" aria-label={showPw ? "Hide password" : "Show password"} onClick={() => setShowPw((s) => !s)} className="absolute right-3 top-3 text-muted-foreground hover:text-foreground">
@@ -242,14 +236,16 @@ export function RecruiterLoginPage() {
                   Sign In as Recruiter
                 </Button>
               </form>
+              <div className="rounded-xl border border-border bg-muted/40 px-3.5 py-2.5 text-center text-[11px] text-muted-foreground">
+                Private portal — restricted to the authorized recruiter account only.
+              </div>
             </>
           )}
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <div className="flex items-center justify-center text-xs text-muted-foreground">
             <Link to="/forgot-password" className="hover:text-foreground">Forgot password?</Link>
-            <Link to="/recruiter/register" className="font-semibold text-[#6366F1] hover:underline dark:text-[#818CF8]">Create recruiter account</Link>
           </div>
           <p className="border-t border-border pt-4 text-center text-xs text-muted-foreground">
-            Looking for a job? <Link to="/candidate/login" className="font-semibold text-[#22D3EE] hover:underline">Candidate Login →</Link>
+            Looking for a job? <Link to="/candidate/login" className="font-semibold text-[#22D3EE] hover:underline">Candidate Portal →</Link>
           </p>
         </div>
       </div>
