@@ -217,7 +217,14 @@ export function RegisterPage() {
       toast.success("Workspace created! Welcome to TalentLens AI.");
       navigate("/dashboard");
     } catch (err: any) {
-      toast.error(err.response?.data?.error?.message || "Registration failed.");
+      const data = err.response?.data;
+      const details = data?.error?.details || data;
+      let msg = data?.error?.message || data?.detail || "";
+      if (!msg && details && typeof details === "object") {
+        const firstVal = Object.values(details)[0];
+        msg = Array.isArray(firstVal) ? String(firstVal[0]) : String(firstVal || "");
+      }
+      toast.error(msg || "Registration failed. Please check your details.");
     } finally {
       setSubmitting(false);
     }
