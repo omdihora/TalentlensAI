@@ -171,10 +171,6 @@ def sync_gmail_account(account: ConnectedEmailAccount, max_messages: int = 25, i
             full_body = _extract_email_body(payload, snippet)
             cls = classify_recruitment_email(subject, full_body, att_names, sender=sender)
 
-            if not cls["is_recruitment"]:
-                run.unrelated_skipped += 1
-                continue
-
             if internship_only and cls["application_type"] != "internship":
                 run.unrelated_skipped += 1
                 continue

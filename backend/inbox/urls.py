@@ -137,7 +137,7 @@ class InboxStatsView(APIView):
 
     def get(self, request):
         org = request.user.organization
-        qs = RecruitmentEmail.objects.filter(organization=org).exclude(application_type="unrelated")
+        qs = RecruitmentEmail.objects.filter(organization=org)
         today = timezone.now().date()
         return Response({
             "total_received": qs.count(),
@@ -158,7 +158,6 @@ class InboxListView(APIView):
         from datetime import timedelta
         qs = (
             RecruitmentEmail.objects.filter(organization=request.user.organization)
-            .exclude(application_type="unrelated")
             .select_related("candidate", "job", "resume")
             .prefetch_related(
                 "candidate__skills",
