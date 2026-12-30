@@ -1,7 +1,14 @@
 import axios from "axios";
 
-export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api";
+function normalizeApiBaseUrl(raw?: string): string {
+  const base = (raw || "http://localhost:8000/api").trim().replace(/\/+$/, "");
+  if (base.endsWith("/api")) {
+    return base;
+  }
+  return `${base}/api`;
+}
+
+export const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 
 export const api = axios.create({
   baseURL: API_BASE_URL,

@@ -13,6 +13,7 @@ def health_check(_request):
 
 
 urlpatterns = [
+    path("", health_check, name="root-health"),
     path("api/health/", health_check, name="health-check"),
     # Protected Django admin for technical maintenance
     path("django-admin/", admin.site.urls),
