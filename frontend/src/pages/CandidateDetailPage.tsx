@@ -48,6 +48,7 @@ export function CandidateDetailPage() {
   const [activeTab, setActiveTab] = useState("Overview");
   const [noteText, setNoteText] = useState("");
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [pdfStatus, setPdfStatus] = useState<"loading" | "ready" | "unavailable">("loading");
   const [whyOpen, setWhyOpen] = useState(false);
 
   const query = useQuery({
@@ -60,23 +61,46 @@ export function CandidateDetailPage() {
   const activeMatch = cand?.matches?.[0];
 
   // Fetch authenticated PDF blob for secure inline preview
-  useEffect(() => {
-    if (!cand?.resume_id) return;
-    let objectUrl = "";
+  const fetchPdfPreview = () => {
+    if (!cand?.resume_id) {
+      setPdfStatus("unavailable");
+      return;
+    }
+    setPdfStatus("loading");
+    setPdfUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
     const token = localStorage.getItem("tl_access_token");
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 12000);
     fetch(`${API_BASE_URL}/resumes/${cand.resume_id}/preview/`, {
       headers: { Authorization: `Bearer ${token}` },
+      signal: controller.signal,
     })
       .then((res) => (res.ok ? res.blob() : null))
       .then((blob) => {
-        if (blob) {
-          objectUrl = URL.createObjectURL(blob);
-          setPdfUrl(objectUrl);
+        window.clearTimeout(timer);
+        if (blob && blob.size > 0) {
+          setPdfUrl(URL.createObjectURL(blob));
+          setPdfStatus("ready");
+        } else {
+          setPdfStatus("unavailable");
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        window.clearTimeout(timer);
+        setPdfStatus("unavailable");
+      });
+  };
+
+  useEffect(() => {
+    fetchPdfPreview();
     return () => {
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      setPdfUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
     };
   }, [cand?.resume_id]);
 
@@ -203,8 +227,32 @@ export function CandidateDetailPage() {
               <span className="truncate max-w-[260px]">{cand.resume_filename || "Original Resume"}</span>
             </div>
           </div>
-          {pdfUrl ? (
+          {pdfStatus === "ready" && pdfUrl ? (
             <iframe src={pdfUrl} title="Resume PDF preview" className="h-[640px] w-full flex-1 bg-muted/20" />
+          ) : pdfStatus === "unavailable" ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+              <FileText className="h-10 w-10 text-muted-foreground/60" />
+              <div>
+                <p className="text-sm font-semibold text-foreground">
+                  Original PDF preview is unavailable
+                </p>
+                <p className="mt-1 max-w-xs text-xs text-muted-foreground">
+                  This resume file wasn't found in cloud storage (for example, it was uploaded from local storage before deployment). All extracted data is still available.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <Button variant="outline" size="sm" onClick={fetchPdfPreview}>
+                  Retry Preview
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={() => setActiveTab("ATS Optimizer")}
+                  className="bg-white text-black hover:bg-zinc-200"
+                >
+                  Open ATS Optimizer
+                </Button>
+              </div>
+            </div>
           ) : (
             <div className="flex flex-1 items-center justify-center p-8 text-xs text-muted-foreground">
               Secure PDF preview loading...
