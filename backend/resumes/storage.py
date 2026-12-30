@@ -28,15 +28,25 @@ def save_private_pdf(org_id: str, filename: str, content: bytes) -> Tuple[str, s
     key = f"{org_id}/{uuid.uuid4().hex}_{safe_name}"
 
     if backend == "supabase" and settings.SUPABASE_URL and settings.SUPABASE_SERVICE_ROLE_KEY:
+        import logging
         import requests
         url = f"{settings.SUPABASE_URL.rstrip('/')}/storage/v1/object/{settings.SUPABASE_STORAGE_BUCKET}/{key}"
         headers = {
             "Authorization": f"Bearer {settings.SUPABASE_SERVICE_ROLE_KEY}",
             "Content-Type": "application/pdf",
+            "x-upsert": "true",
         }
-        resp = requests.post(url, headers=headers, data=content, timeout=30)
-        if resp.status_code in (200, 201):
-            return key, "supabase"
+        try:
+            resp = requests.post(url, headers=headers, data=content, timeout=30)
+            if resp.status_code in (200, 201):
+                return key, "supabase"
+            logging.getLogger("talentlens").warning(
+                "Supabase storage upload failed (%s): %s", resp.status_code, resp.text[:200]
+            )
+        except Exception as exc:
+            logging.getLogger("talentlens").warning(
+                "Supabase storage upload exception: %s", type(exc).__name__
+            )
 
     # Private local media storage
     target_path = Path(settings.PRIVATE_MEDIA_ROOT) / key

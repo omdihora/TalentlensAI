@@ -15,7 +15,7 @@ services:
       - key: CELERY_TASK_ALWAYS_EAGER
         value: "True"
       - key: STORAGE_BACKEND
-        value: local
+        value: supabase
       - key: ALLOWED_HOSTS
         value: ".onrender.com"
       - key: ENABLE_EXTERNAL_AI
