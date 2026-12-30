@@ -80,7 +80,7 @@ function formatType(type: string): string {
 
 export function RecruitmentInboxPage() {
   const qc = useQueryClient();
-  const [filter, setFilter] = useState("internship");
+  const [filter, setFilter] = useState("all");
   const [dateFilter, setDateFilter] = useState("all");
   const [sortBy, setSortBy] = useState("newest");
   const [viewMode, setViewMode] = useState<"table" | "inbox">("table");
@@ -102,10 +102,20 @@ export function RecruitmentInboxPage() {
   const syncNow = async () => {
     setSyncing(true);
     try {
-      const { data } = await api.post("/inbox/sync-now/", { internship_only: filter === "internship" });
-      toast.success(
-        `${filter === "internship" ? "Internship sync" : "Sync"} completed (${data.email_runs?.length || 0} mailbox(es) checked).`,
-      );
+      const { data } = await api.post("/inbox/sync-now/", { internship_only: false });
+      const runs = data.email_runs || [];
+      const failedRun = runs.find((r: any) => r.status === "failed");
+      if (failedRun) {
+        toast.error(
+          `Sync failed: ${failedRun.error || "OAuth token expired. Reconnect Gmail in Automation Settings."}`,
+        );
+      } else {
+        const scanned = runs.reduce((acc: number, r: any) => acc + (r.scanned || 0), 0);
+        const imported = runs.reduce((acc: number, r: any) => acc + (r.imported || 0), 0);
+        toast.success(
+          `Synced! Scanned ${scanned} email(s), imported ${imported} new application(s).`,
+        );
+      }
       qc.invalidateQueries({ queryKey: ["inbox-stats"] });
       qc.invalidateQueries({ queryKey: ["inbox-list"] });
     } catch {

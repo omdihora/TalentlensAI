@@ -467,7 +467,13 @@ class SyncNowView(APIView):
         runs = []
         for acc in ConnectedEmailAccount.objects.filter(organization=org, is_active=True, provider="gmail"):
             r = sync_gmail_account(acc, internship_only=internship_only)
-            runs.append({"account": acc.email_address, "status": r.status, "imported": r.applications_imported, "error": r.error_message})
+            runs.append({
+                "account": acc.email_address,
+                "status": r.status,
+                "scanned": r.messages_scanned,
+                "imported": r.applications_imported,
+                "error": r.error_message,
+            })
         sheet_results = []
         for sc in SpreadsheetConnection.objects.filter(organization=org, auto_sync=True):
             sheet_results.append(sync_google_sheet(sc))

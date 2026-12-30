@@ -127,14 +127,14 @@ def sync_gmail_account(account: ConnectedEmailAccount, max_messages: int = 25, i
     try:
         headers = {"Authorization": f"Bearer {token}"}
         query_str = (
-            "intern OR internship OR \"industrial training\" OR \"on-job training\" OR ojt"
+            "in:inbox (intern OR internship OR \"industrial training\" OR \"on-job training\" OR ojt OR has:attachment)"
             if internship_only
-            else "has:attachment OR application OR resume OR cv OR intern OR internship OR training"
+            else "in:inbox"
         )
         list_resp = requests.get(
             "https://gmail.googleapis.com/gmail/v1/users/me/messages",
             headers=headers,
-            params={"maxResults": max_messages, "q": query_str},
+            params={"maxResults": max(max_messages, 30), "q": query_str},
             timeout=20,
         )
         if list_resp.status_code != 200:
