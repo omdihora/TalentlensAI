@@ -28,6 +28,7 @@ import { DashboardPage } from "@/pages/DashboardPage";
 import { UploadPage } from "@/pages/UploadPage";
 import { CandidatesPage } from "@/pages/CandidatesPage";
 import { CandidateDetailPage } from "@/pages/CandidateDetailPage";
+import { AtsOptimizerPage } from "@/pages/AtsOptimizerPage";
 import { JobsPage } from "@/pages/JobsPage";
 import { MatchingPage } from "@/pages/MatchingPage";
 import { ComparePage } from "@/pages/ComparePage";
@@ -100,6 +101,7 @@ export function App() {
           <Route path="/recruiter/shortlisted" element={<CandidatesPage shortlistedOnly />} />
           <Route path="/recruiter/jobs" element={<JobsPage />} />
           <Route path="/recruiter/matching" element={<MatchingPage />} />
+          <Route path="/recruiter/ats-optimizer" element={<AtsOptimizerPage mode="recruiter" />} />
           <Route path="/recruiter/compare" element={<ComparePage />} />
           <Route path="/recruiter/reports" element={<ReportsPage />} />
           <Route path="/recruiter/inbox" element={<RecruitmentInboxPage />} />
@@ -114,6 +116,7 @@ export function App() {
           <Route path="/shortlisted" element={<CandidatesPage shortlistedOnly />} />
           <Route path="/jobs" element={<JobsPage />} />
           <Route path="/matching" element={<MatchingPage />} />
+          <Route path="/ats-optimizer" element={<AtsOptimizerPage mode="recruiter" />} />
           <Route path="/compare" element={<ComparePage />} />
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
@@ -151,6 +154,7 @@ export function App() {
           <Route path="/candidate/jobs" element={<CandidateJobsPage />} />
           <Route path="/candidate/applications" element={<CandidateApplicationsPage />} />
           <Route path="/candidate/resumes" element={<CandidateResumesPage />} />
+          <Route path="/candidate/ats-optimizer" element={<AtsOptimizerPage mode="candidate" />} />
           <Route path="/candidate/interviews" element={<CandidateInterviewsPage />} />
           <Route path="/candidate/profile" element={<SettingsPage mode="profile" />} />
           <Route path="/candidate/notifications" element={<NotificationsPage />} />

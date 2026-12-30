@@ -24,10 +24,12 @@ import { api, API_BASE_URL } from "@/api/client";
 import { Badge, Button, Card, ScoreRing, Skeleton, Textarea } from "@/components/ui/primitives";
 import { SkillMatchNetwork } from "@/components/visuals/SkillMatchNetwork";
 import { InterviewCopilotCard } from "@/components/InterviewCopilotCard";
+import { AtsOptimizerPanel } from "@/components/AtsOptimizerPanel";
 import { statusLabel } from "@/lib/utils";
 
 const TABS = [
   "Overview",
+  "ATS Optimizer",
   "Interview Copilot",
   "Skill Network",
   "Skills Analysis",
@@ -289,6 +291,15 @@ export function CandidateDetailPage() {
                   </div>
                 )}
               </div>
+            )}
+
+            {activeTab === "ATS Optimizer" && (
+              <AtsOptimizerPanel
+                mode="recruiter"
+                initialResumeId={cand.resume_id}
+                initialCandidateName={cand.full_name}
+                embedded
+              />
             )}
 
             {activeTab === "Skill Network" && (

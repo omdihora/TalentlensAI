@@ -4,19 +4,26 @@ Candidates can ONLY view their own resumes, profile, applications, and published
 They can NEVER see other candidates, private recruiter notes, internal match scores, or admin data.
 """
 from django.db.models import Q
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.urls import path
 from django.utils import timezone
 from rest_framework import permissions, status
-from rest_framework.parsers import FormParser, MultiPartParser
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from ai_engine.ats_optimizer import (
+    audit_resume_ats,
+    generate_improved_ats_resume,
+    render_ats_resume_pdf,
+)
+from ai_engine.pdf_extractor import PDFValidationError
 from candidates.models import Candidate
 from jobs.models import JobApplication, JobDescription
 from notifications.models import Notification
 from resumes.models import Resume
-from resumes.urls import ResumeSerializer, _handle_single_upload
+from resumes.urls import ResumeSerializer, _handle_single_upload, _resolve_resume_source
 
 
 class IsCandidateRole(permissions.BasePermission):
@@ -210,6 +217,55 @@ class CandidatePortalResumesView(APIView):
         }, status=201)
 
 
+class CandidatePortalATSAnalyzeView(APIView):
+    permission_classes = [IsCandidateRole]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    def post(self, request):
+        try:
+            raw_text, sd, filename = _resolve_resume_source(request, request.user.organization)
+        except (PDFValidationError, ValueError) as exc:
+            return Response({"detail": str(exc)}, status=400)
+        if not raw_text.strip():
+            return Response({"detail": "No readable text found in the resume."}, status=400)
+
+        jd_text = (request.data.get("job_description") or "").strip()
+        job_title = (request.data.get("job_title") or "").strip()
+        audit_only = str(request.data.get("audit_only", "")).lower() in ("true", "1", "yes")
+        before_audit = audit_resume_ats(raw_text, sd, jd_text, job_title)
+        if audit_only:
+            return Response({"filename": filename, "before_audit": before_audit})
+
+        result = generate_improved_ats_resume(
+            raw_text=raw_text,
+            structured_data=sd,
+            audit=before_audit,
+            job_description=jd_text,
+            job_title=job_title,
+            organization=request.user.organization,
+            user=request.user,
+        )
+        result["filename"] = filename
+        result["target_job_title"] = job_title
+        return Response(result, status=200)
+
+
+class CandidatePortalATSDownloadPDFView(APIView):
+    permission_classes = [IsCandidateRole]
+
+    def post(self, request):
+        data = request.data.get("improved_resume")
+        if not isinstance(data, dict):
+            return Response({"detail": "Missing 'improved_resume' object."}, status=400)
+        pdf_bytes = render_ats_resume_pdf(data)
+        raw_name = (data.get("full_name") or "Candidate").strip().replace(" ", "_")
+        safe_name = "".join(c for c in raw_name if c.isalnum() or c in ("_", "-")) or "Candidate"
+        response = HttpResponse(pdf_bytes, content_type="application/pdf")
+        response["Content-Disposition"] = f'attachment; filename="{safe_name}_ATS_Optimized_Resume.pdf"'
+        response["X-Content-Type-Options"] = "nosniff"
+        return response
+
+
 urlpatterns = [
     path("dashboard/", CandidatePortalDashboardView.as_view(), name="candidate-portal-dashboard"),
     path("jobs/", CandidatePortalJobsView.as_view(), name="candidate-portal-jobs"),
@@ -217,4 +273,6 @@ urlpatterns = [
     path("applications/", CandidatePortalApplicationsView.as_view(), name="candidate-portal-applications"),
     path("applications/<uuid:pk>/withdraw/", CandidatePortalWithdrawView.as_view(), name="candidate-portal-withdraw"),
     path("resumes/", CandidatePortalResumesView.as_view(), name="candidate-portal-resumes"),
+    path("ats-analyze/", CandidatePortalATSAnalyzeView.as_view(), name="candidate-portal-ats-analyze"),
+    path("ats-download-pdf/", CandidatePortalATSDownloadPDFView.as_view(), name="candidate-portal-ats-download-pdf"),
 ]

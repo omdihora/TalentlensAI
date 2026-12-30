@@ -5,12 +5,18 @@ from django.http import FileResponse, HttpResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404
 from django.urls import path
 from rest_framework import permissions, serializers, status
-from rest_framework.parsers import FormParser, MultiPartParser
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.permissions import IsRecruiterOrAdmin, IsSameOrganization
-from ai_engine.pdf_extractor import PDFValidationError, validate_pdf_bytes
+from ai_engine.ats_optimizer import (
+    audit_resume_ats,
+    generate_improved_ats_resume,
+    render_ats_resume_pdf,
+)
+from ai_engine.pdf_extractor import PDFValidationError, extract_pdf_content, validate_pdf_bytes
+from jobs.models import JobDescription
 from notifications.models import ActivityLog
 from .models import ProcessingJob, Resume, ResumeExtraction, ResumeVersion
 from .storage import compute_sha256, delete_private_pdf, read_private_pdf, save_private_pdf
@@ -360,15 +366,128 @@ class ProcessingCancelView(APIView):
         return Response(ProcessingJobSerializer(pjob).data)
 
 
+def _resolve_resume_source(request, user_org, pk=None):
+    """Extract (raw_text, structured_data, filename) from a stored resume, uploaded PDF, or raw_text."""
+    if pk is not None:
+        resume = get_object_or_404(Resume, id=pk, organization=user_org)
+        ext = ResumeExtraction.objects.filter(resume=resume).first()
+        if ext and (ext.cleaned_text or ext.raw_text):
+            return (ext.cleaned_text or ext.raw_text), (ext.structured_data or {}), resume.original_filename
+        try:
+            pdf_bytes = read_private_pdf(resume.storage_key, resume.storage_backend)
+            extracted = extract_pdf_content(pdf_bytes)
+            return (extracted.get("cleaned_text") or extracted.get("raw_text") or ""), {}, resume.original_filename
+        except Exception:
+            return "", {}, resume.original_filename
+
+    uploaded = request.FILES.get("file")
+    if uploaded:
+        if not uploaded.name.lower().endswith(".pdf"):
+            raise ValueError("Please upload a PDF file.")
+        pdf_bytes = uploaded.read()
+        validate_pdf_bytes(pdf_bytes, max_size_mb=settings.MAX_UPLOAD_SIZE_MB)
+        extracted = extract_pdf_content(pdf_bytes)
+        text = (extracted.get("cleaned_text") or extracted.get("raw_text") or "").strip()
+        if not text:
+            raise ValueError("Could not extract text from this PDF. It may be blank or unreadable.")
+        return text, {}, uploaded.name
+
+    resume_id = (request.data.get("resume_id") or "").strip()
+    if resume_id:
+        resume = get_object_or_404(Resume, id=resume_id, organization=user_org)
+        ext = ResumeExtraction.objects.filter(resume=resume).first()
+        if ext and (ext.cleaned_text or ext.raw_text):
+            return (ext.cleaned_text or ext.raw_text), (ext.structured_data or {}), resume.original_filename
+        try:
+            pdf_bytes = read_private_pdf(resume.storage_key, resume.storage_backend)
+            extracted = extract_pdf_content(pdf_bytes)
+            return (extracted.get("cleaned_text") or extracted.get("raw_text") or ""), {}, resume.original_filename
+        except Exception:
+            raise ValueError("Stored resume text is not available.")
+
+    raw_text = (request.data.get("raw_text") or "").strip()
+    if raw_text:
+        return raw_text, {}, "pasted_resume.txt"
+
+    raise ValueError("Provide a PDF file under 'file', a 'resume_id', or 'raw_text'.")
+
+
+def _resolve_target_jd(request, user_org):
+    job_id = (request.data.get("job_id") or "").strip()
+    jd_text = (request.data.get("job_description") or "").strip()
+    job_title = (request.data.get("job_title") or "").strip()
+    if job_id:
+        job = JobDescription.objects.filter(id=job_id, organization=user_org).first()
+        if job:
+            jd_text = jd_text or (
+                f"{job.title}\n{job.description}\n"
+                f"Required: {', '.join(s.get('name') if isinstance(s, dict) else str(s) for s in (job.required_skills or []))}\n"
+                f"Preferred: {', '.join(s.get('name') if isinstance(s, dict) else str(s) for s in (job.preferred_skills or []))}"
+            )
+            job_title = job_title or job.title
+    return jd_text, job_title
+
+
+class ResumeATSAnalyzeView(APIView):
+    permission_classes = [permissions.IsAuthenticated, IsRecruiterOrAdmin]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    def post(self, request, pk=None):
+        try:
+            raw_text, sd, filename = _resolve_resume_source(request, request.user.organization, pk=pk)
+        except (PDFValidationError, ValueError) as exc:
+            return Response({"detail": str(exc)}, status=400)
+        if not raw_text.strip():
+            return Response({"detail": "No readable text found in the resume."}, status=400)
+
+        jd_text, job_title = _resolve_target_jd(request, request.user.organization)
+        audit_only = str(request.data.get("audit_only", "")).lower() in ("true", "1", "yes")
+        before_audit = audit_resume_ats(raw_text, sd, jd_text, job_title)
+        if audit_only:
+            return Response({"filename": filename, "before_audit": before_audit})
+
+        result = generate_improved_ats_resume(
+            raw_text=raw_text,
+            structured_data=sd,
+            audit=before_audit,
+            job_description=jd_text,
+            job_title=job_title,
+            organization=request.user.organization,
+            user=request.user,
+        )
+        result["filename"] = filename
+        result["target_job_title"] = job_title
+        return Response(result, status=200)
+
+
+class ResumeATSDownloadPDFView(APIView):
+    permission_classes = [permissions.IsAuthenticated, IsRecruiterOrAdmin]
+
+    def post(self, request):
+        data = request.data.get("improved_resume")
+        if not isinstance(data, dict):
+            return Response({"detail": "Missing 'improved_resume' object."}, status=400)
+        pdf_bytes = render_ats_resume_pdf(data)
+        raw_name = (data.get("full_name") or "Candidate").strip().replace(" ", "_")
+        safe_name = "".join(c for c in raw_name if c.isalnum() or c in ("_", "-")) or "Candidate"
+        response = HttpResponse(pdf_bytes, content_type="application/pdf")
+        response["Content-Disposition"] = f'attachment; filename="{safe_name}_ATS_Optimized_Resume.pdf"'
+        response["X-Content-Type-Options"] = "nosniff"
+        return response
+
+
 urlpatterns = [
     path("", ResumeListView.as_view(), name="resume-list"),
     path("upload/", ResumeUploadView.as_view(), name="resume-upload"),
     path("bulk-upload/", ResumeBulkUploadView.as_view(), name="resume-bulk-upload"),
+    path("ats-analyze/", ResumeATSAnalyzeView.as_view(), name="resume-ats-analyze"),
+    path("ats-download-pdf/", ResumeATSDownloadPDFView.as_view(), name="resume-ats-download-pdf"),
     path("<uuid:pk>/", ResumeDetailView.as_view(), name="resume-detail"),
     path("<uuid:pk>/preview/", ResumePreviewView.as_view(), name="resume-preview"),
     path("<uuid:pk>/download/", ResumeDownloadView.as_view(), name="resume-download"),
     path("<uuid:pk>/extraction/", ResumeExtractionView.as_view(), name="resume-extraction"),
     path("<uuid:pk>/reprocess/", ResumeReprocessView.as_view(), name="resume-reprocess"),
+    path("<uuid:pk>/ats-optimize/", ResumeATSAnalyzeView.as_view(), name="resume-ats-optimize"),
     path("processing/<uuid:pk>/", ProcessingJobDetailView.as_view(), name="processing-detail"),
     path("processing/<uuid:pk>/events/", ProcessingEventsSSEView.as_view(), name="processing-events"),
     path("processing/<uuid:pk>/retry/", ProcessingRetryView.as_view(), name="processing-retry"),
