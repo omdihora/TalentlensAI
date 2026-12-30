@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import {
+  AlertTriangle,
   Briefcase,
   Calendar,
   CheckCircle2,
@@ -31,6 +32,24 @@ export function CandidatePortalDashboard() {
     queryKey: ["cand-portal-apps"],
     queryFn: async () => (await api.get("/portal/candidate/applications/")).data,
   });
+  const resQ = useQuery({
+    queryKey: ["cand-portal-resumes"],
+    queryFn: async () => (await api.get("/portal/candidate/resumes/")).data,
+  });
+  const latestResume = Array.isArray(resQ.data) ? resQ.data[0] : undefined;
+  const auditQ = useQuery({
+    queryKey: ["cand-resume-quick-audit", latestResume?.id],
+    queryFn: async () =>
+      (
+        await api.post("/portal/candidate/ats-analyze/", {
+          resume_id: latestResume.id,
+          audit_only: true,
+        })
+      ).data,
+    enabled: Boolean(latestResume?.id),
+    staleTime: 5 * 60 * 1000,
+  });
+  const audit = auditQ.data?.before_audit;
   const d = dashQ.data;
 
   return (
@@ -69,6 +88,84 @@ export function CandidatePortalDashboard() {
           </div>
         )}
       </PremiumCard>
+
+      {/* Live Resume ATS Score & Mistakes Summary */}
+      {latestResume ? (
+        <PremiumCard className="p-6 space-y-4" hover={false}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="flex items-center gap-2 font-display text-base font-bold">
+                <AlertTriangle className="h-4 w-4 text-amber-400" />
+                Resume Health & Mistakes Found
+              </h3>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Latest resume: <span className="font-medium text-foreground">{latestResume.original_filename}</span>
+              </p>
+            </div>
+            <Link to={`/candidate/profile?resume_id=${latestResume.id}`}>
+              <Button size="sm" className="gap-1.5 rounded-xl bg-white text-black hover:bg-zinc-200">
+                <Gauge className="h-3.5 w-3.5" /> See All Mistakes & Fix Resume
+              </Button>
+            </Link>
+          </div>
+
+          {auditQ.isLoading ? (
+            <p className="text-xs text-muted-foreground">Analyzing your resume for ATS mistakes...</p>
+          ) : audit ? (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5">
+                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground">ATS Score</div>
+                  <div className="font-mono text-xl font-bold text-foreground">
+                    {audit.overall_score}<span className="text-xs text-muted-foreground">/100</span>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5">
+                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Grade</div>
+                  <div className="font-mono text-xl font-bold text-[#22D3EE]">{audit.grade}</div>
+                </div>
+                <div className="rounded-xl border border-rose-500/25 bg-rose-500/10 px-4 py-2.5">
+                  <div className="text-[10px] uppercase tracking-wider text-rose-300">Mistakes Found</div>
+                  <div className="font-mono text-xl font-bold text-rose-400">{audit.mistakes?.length ?? 0}</div>
+                </div>
+              </div>
+
+              {(audit.mistakes || []).length > 0 ? (
+                <div className="space-y-2.5">
+                  {(audit.mistakes || []).slice(0, 3).map((m: any, idx: number) => (
+                    <div key={idx} className="rounded-xl border border-white/10 bg-white/[0.02] p-3.5 space-y-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-foreground">{m.title}</span>
+                        <span className="rounded-md bg-rose-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-400">
+                          -{m.score_impact || 2} pts · {m.severity}
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted-foreground">{m.issue}</p>
+                      <p className="text-xs text-emerald-400"><strong>Fix:</strong> {m.fix}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-emerald-400">Great job — zero major ATS mistakes detected!</p>
+              )}
+            </div>
+          ) : null}
+        </PremiumCard>
+      ) : (
+        <PremiumCard className="flex flex-wrap items-center justify-between gap-3 p-6" hover={false}>
+          <div>
+            <h3 className="font-display text-base font-bold">Check Your Resume Mistakes</h3>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Upload your PDF resume to see your ATS score, every mistake in detail, and get an improved single-page PDF.
+            </p>
+          </div>
+          <Link to="/candidate/resumes">
+            <Button size="sm" className="gap-1.5 rounded-xl bg-white text-black hover:bg-zinc-200">
+              <Upload className="h-3.5 w-3.5" /> Upload Resume
+            </Button>
+          </Link>
+        </PremiumCard>
+      )}
 
       {/* Recent applications */}
       <PremiumCard className="p-6" hover={false}>
@@ -318,7 +415,7 @@ export function CandidateResumesPage() {
               <Badge variant={r.processing_status === "completed" ? "success" : "warning"}>{statusLabel(r.processing_status)}</Badge>
               <Link to={`/candidate/profile?resume_id=${r.id}`}>
                 <Button size="sm" className="gap-1.5 rounded-xl bg-white text-black hover:bg-zinc-200">
-                  <Gauge className="h-3.5 w-3.5" /> Analyze ATS
+                  <Gauge className="h-3.5 w-3.5" /> View Mistakes & ATS
                 </Button>
               </Link>
             </div>
@@ -405,6 +502,7 @@ export function CandidateProfilePage() {
             mode="candidate"
             initialResumeId={activeResumeId || undefined}
             initialCandidateName={activeResume?.candidate_name || undefined}
+            autoAnalyze={Boolean(activeResumeId)}
           />
         </div>
       ) : (

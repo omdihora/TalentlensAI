@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
@@ -151,12 +151,15 @@ export function AtsOptimizerPanel({
   initialResumeId,
   initialCandidateName,
   embedded = false,
+  autoAnalyze = false,
 }: {
   mode?: "recruiter" | "candidate";
   initialResumeId?: string;
   initialCandidateName?: string;
   embedded?: boolean;
+  autoAnalyze?: boolean;
 }) {
+  const autoRanRef = useRef<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [inputMode, setInputMode] = useState<"file" | "text" | "stored">(
     initialResumeId ? "stored" : "file"
@@ -191,6 +194,25 @@ export function AtsOptimizerPanel({
     mode === "candidate" ? "/portal/candidate/ats-analyze/" : "/resumes/ats-analyze/";
   const downloadEndpoint =
     mode === "candidate" ? "/portal/candidate/ats-download-pdf/" : "/resumes/ats-download-pdf/";
+
+  useEffect(() => {
+    if (!autoAnalyze || !initialResumeId || autoRanRef.current === initialResumeId) return;
+    autoRanRef.current = initialResumeId;
+    setInputMode("stored");
+    setLoading(true);
+    api
+      .post(analyzeEndpoint, { resume_id: initialResumeId })
+      .then((resp) => {
+        setResult(resp.data);
+        setEditedText(resp.data.improved_resume_text || "");
+        setEditingText(false);
+        setActiveTab("mistakes");
+      })
+      .catch(() => {
+        // Silent fallback so candidate can still click Analyze manually
+      })
+      .finally(() => setLoading(false));
+  }, [autoAnalyze, initialResumeId, analyzeEndpoint]);
 
   const handleFileChange = (file?: File | null) => {
     if (!file) return;
