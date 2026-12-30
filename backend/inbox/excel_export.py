@@ -46,6 +46,12 @@ def build_recruitment_workbook(organization, app_type: str = "") -> bytes:
         qs = qs.filter(application_type=app_type)
 
     rows_all = list(qs)
+    cand_ids = {r.candidate_id for r in rows_all if r.candidate_id}
+    job_ids = {r.job_id for r in rows_all if r.job_id}
+    match_map = {}
+    if cand_ids and job_ids:
+        for mr_obj in MatchingResult.objects.filter(candidate_id__in=cand_ids, job_id__in=job_ids).order_by("-created_at"):
+            match_map.setdefault((mr_obj.candidate_id, mr_obj.job_id), mr_obj)
     sheets = [
         ("All Applications", rows_all),
         ("Internship Applications", [r for r in rows_all if r.application_type == "internship"]),
@@ -75,7 +81,7 @@ def build_recruitment_workbook(organization, app_type: str = "") -> bytes:
         for r in items:
             c = r.candidate
             edu = c.education.first() if c else None
-            mr = MatchingResult.objects.filter(candidate=c, job=r.job).first() if (c and r.job) else None
+            mr = match_map.get((r.candidate_id, r.job_id)) if (c and r.job_id) else None
             skills_txt = ", ".join(s.name for s in c.skills.all() if not s.is_negated) if c else ""
             exps_txt = " | ".join(
                 f"{e.title}{(' @ ' + e.company) if e.company else ''} ({e.start_date} - {e.end_date})".strip()

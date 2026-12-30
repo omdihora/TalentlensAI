@@ -49,7 +49,7 @@ class CandidatePortalDashboardView(APIView):
     def get(self, request):
         user = request.user
         cand = _get_or_create_candidate_profile(user)
-        my_resumes = Resume.objects.filter(organization=user.organization).count()
+        my_resumes = Resume.objects.filter(organization=user.organization, uploaded_by=user).count()
         apps_qs = JobApplication.objects.filter(candidate__email__iexact=user.email)
         jobs_applied = apps_qs.count()
         shortlisted = apps_qs.filter(status=Candidate.STATUS_SHORTLISTED).count()
@@ -202,7 +202,9 @@ class CandidatePortalResumesView(APIView):
     parser_classes = [MultiPartParser, FormParser]
 
     def get(self, request):
-        qs = Resume.objects.filter(organization=request.user.organization).order_by("-created_at")
+        qs = Resume.objects.filter(
+            organization=request.user.organization, uploaded_by=request.user
+        ).order_by("-created_at")
         return Response(ResumeSerializer(qs, many=True).data)
 
     def post(self, request):

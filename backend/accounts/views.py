@@ -468,9 +468,8 @@ class GoogleAuthView(APIView):
                     status=status.HTTP_403_FORBIDDEN,
                 )
             if not user:
-                org = Organization.objects.order_by("created_at").first() or Organization.objects.create(
-                    name="TalentLens Candidate Network"
-                )
+                cand_label = info.get("name") or email.split("@")[0]
+                org = Organization.objects.create(name=f"{cand_label} (Candidate)")
                 user = CustomUser.objects.create_user(
                     email=email,
                     full_name=info.get("name", email.split("@")[0]),
