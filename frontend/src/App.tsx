@@ -21,6 +21,7 @@ import {
   CandidateInterviewsPage,
   CandidateJobsPage,
   CandidatePortalDashboard,
+  CandidateProfilePage,
   CandidateResumesPage,
 } from "@/pages/CandidatePortalPage";
 import { DashboardPage } from "@/pages/DashboardPage";
@@ -155,7 +156,7 @@ export function App() {
           <Route path="/candidate/resumes" element={<CandidateResumesPage />} />
           <Route path="/candidate/ats-optimizer" element={<AtsOptimizerPage mode="candidate" />} />
           <Route path="/candidate/interviews" element={<CandidateInterviewsPage />} />
-          <Route path="/candidate/profile" element={<SettingsPage mode="profile" />} />
+          <Route path="/candidate/profile" element={<CandidateProfilePage />} />
           <Route path="/candidate/notifications" element={<NotificationsPage />} />
           <Route path="/candidate/settings" element={<SettingsPage />} />
         </Route>

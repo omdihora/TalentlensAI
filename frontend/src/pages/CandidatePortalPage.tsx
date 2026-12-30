@@ -1,17 +1,21 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import {
   Briefcase,
   Calendar,
   CheckCircle2,
   FileText,
+  Gauge,
   Send,
   Star,
   Upload,
+  User,
 } from "lucide-react";
 import { api } from "@/api/client";
+import { AtsOptimizerPanel } from "@/components/AtsOptimizerPanel";
+import { SettingsPage } from "@/pages/SettingsPage";
 import { AnimatedProgressBar, PremiumCard, SkillBadge, StatCard } from "@/components/ui/PremiumCards";
 import { Badge, Button, Input } from "@/components/ui/primitives";
 import { statusLabel } from "@/lib/utils";
@@ -302,7 +306,7 @@ export function CandidateResumesPage() {
       </div>
       <div className="space-y-3">
         {(resQ.data || []).map((r: any) => (
-          <PremiumCard key={r.id} className="p-5 flex items-center justify-between">
+          <PremiumCard key={r.id} className="p-5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <FileText className="h-5 w-5 text-[#06B6D4]" />
               <div>
@@ -310,7 +314,14 @@ export function CandidateResumesPage() {
                 <div className="font-mono text-[11px] text-muted-foreground">{r.page_count}p · Quality: {r.extraction_quality_score ?? "—"}</div>
               </div>
             </div>
-            <Badge variant={r.processing_status === "completed" ? "success" : "warning"}>{statusLabel(r.processing_status)}</Badge>
+            <div className="flex items-center gap-2">
+              <Badge variant={r.processing_status === "completed" ? "success" : "warning"}>{statusLabel(r.processing_status)}</Badge>
+              <Link to={`/candidate/profile?resume_id=${r.id}`}>
+                <Button size="sm" className="gap-1.5 rounded-xl bg-white text-black hover:bg-zinc-200">
+                  <Gauge className="h-3.5 w-3.5" /> Analyze ATS
+                </Button>
+              </Link>
+            </div>
           </PremiumCard>
         ))}
         {(!resQ.data || resQ.data.length === 0) && (
@@ -319,6 +330,86 @@ export function CandidateResumesPage() {
           </PremiumCard>
         )}
       </div>
+    </div>
+  );
+}
+
+export function CandidateProfilePage() {
+  const [searchParams] = useSearchParams();
+  const paramResumeId = searchParams.get("resume_id") || "";
+  const [tab, setTab] = useState<"ats" | "profile">("ats");
+  const resQ = useQuery({
+    queryKey: ["cand-portal-resumes"],
+    queryFn: async () => (await api.get("/portal/candidate/resumes/")).data,
+  });
+  const resumes = Array.isArray(resQ.data) ? resQ.data : [];
+  const [pickedId, setPickedId] = useState<string>(paramResumeId);
+  const activeResumeId = pickedId || paramResumeId || resumes[0]?.id || "";
+  const activeResume = resumes.find((r: any) => r.id === activeResumeId);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl font-bold">My Profile & Resume Analysis</h1>
+          <p className="text-sm text-muted-foreground">
+            Analyze your resume, review every mistake in detail, download an improved single-page ATS PDF, or update your account settings.
+          </p>
+        </div>
+        <div className="flex rounded-xl border border-white/10 bg-black/40 p-1 text-xs">
+          <button
+            onClick={() => setTab("ats")}
+            className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 font-semibold transition-all ${
+              tab === "ats" ? "bg-white text-black" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Gauge className="h-3.5 w-3.5" /> Resume Analyzer & ATS
+          </button>
+          <button
+            onClick={() => setTab("profile")}
+            className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 font-semibold transition-all ${
+              tab === "profile" ? "bg-white text-black" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <User className="h-3.5 w-3.5" /> Profile & Security
+          </button>
+        </div>
+      </div>
+
+      {tab === "ats" ? (
+        <div className="space-y-4">
+          {resumes.length > 0 && (
+            <PremiumCard className="flex flex-wrap items-center justify-between gap-3 p-4" hover={false}>
+              <div className="flex items-center gap-2.5 text-xs">
+                <FileText className="h-4 w-4 text-[#06B6D4]" />
+                <span className="text-muted-foreground">Selected uploaded resume:</span>
+                <select
+                  value={activeResumeId}
+                  onChange={(e) => setPickedId(e.target.value)}
+                  className="rounded-lg border border-white/10 bg-[#0D0D12] px-3 py-1.5 text-xs font-medium text-foreground outline-none"
+                >
+                  {resumes.map((r: any) => (
+                    <option key={r.id} value={r.id}>
+                      {r.original_filename} ({r.page_count}p)
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <Link to="/candidate/resumes" className="text-xs font-medium text-[#22D3EE] hover:underline">
+                Manage / Upload Resumes →
+              </Link>
+            </PremiumCard>
+          )}
+          <AtsOptimizerPanel
+            key={activeResumeId || "upload-new"}
+            mode="candidate"
+            initialResumeId={activeResumeId || undefined}
+            initialCandidateName={activeResume?.candidate_name || undefined}
+          />
+        </div>
+      ) : (
+        <SettingsPage mode="profile" />
+      )}
     </div>
   );
 }
