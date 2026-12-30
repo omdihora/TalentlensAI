@@ -481,9 +481,6 @@ class GoogleAuthView(APIView):
                     google_sub=info.get("sub", ""),
                     agreed_to_terms=True,
                 )
-                OrganizationMembership.objects.create(
-                    organization=org, user=user, role=OrganizationMembership.ROLE_CANDIDATE, is_primary=True
-                )
                 UserProfile.objects.create(user=user)
             if not user.is_active:
                 return Response({"detail": "This account is deactivated."}, status=status.HTTP_403_FORBIDDEN)
