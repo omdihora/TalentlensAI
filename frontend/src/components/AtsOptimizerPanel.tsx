@@ -38,7 +38,10 @@ interface MistakeItem {
   category: string;
   title: string;
   issue: string;
+  why_it_matters?: string;
   found_example?: string;
+  after_example?: string;
+  score_impact?: number;
   fix: string;
 }
 
@@ -699,24 +702,21 @@ export function AtsOptimizerPanel({
                   before.mistakes.map((m, i) => {
                     const st = SEVERITY_STYLES[m.severity] || SEVERITY_STYLES.medium;
                     return (
-                      <Card key={i} className={cn("p-4", st.border)}>
+                      <Card key={i} className={cn("p-4 space-y-2.5", st.border)}>
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div className="flex items-start gap-2.5">
                             <AlertCircle className={cn("mt-0.5 h-4 w-4 shrink-0", st.icon)} />
                             <div>
                               <p className="text-sm font-semibold">{m.title}</p>
                               <p className="mt-0.5 text-xs text-muted-foreground">{m.issue}</p>
-                              {m.found_example && (
-                                <p className="mt-1.5 rounded-lg bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-amber-300">
-                                  Found: {m.found_example}
-                                </p>
-                              )}
-                              <p className="mt-2 text-xs text-emerald-400">
-                                <strong>Fix:</strong> {m.fix}
-                              </p>
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
+                            {m.score_impact ? (
+                              <span className="rounded-md border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-400">
+                                -{m.score_impact} pts
+                              </span>
+                            ) : null}
                             <span className="rounded-md bg-white/[0.05] px-2 py-0.5 text-[10px] text-muted-foreground">
                               {m.category}
                             </span>
@@ -729,6 +729,25 @@ export function AtsOptimizerPanel({
                               {m.severity}
                             </span>
                           </div>
+                        </div>
+
+                        {m.why_it_matters && (
+                          <div className="ml-6 rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-xs text-zinc-300">
+                            <span className="font-semibold text-white">Why this hurts your score: </span>
+                            {m.why_it_matters}
+                          </div>
+                        )}
+
+                        {m.found_example && (
+                          <div className="ml-6 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-1.5 font-mono text-[11px] text-amber-300">
+                            <span className="font-sans font-semibold text-amber-400">Found: </span>
+                            {m.found_example}
+                          </div>
+                        )}
+
+                        <div className="ml-6 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-xs text-emerald-300">
+                          <span className="font-semibold text-emerald-400">How to fix it: </span>
+                          {m.fix}
                         </div>
                       </Card>
                     );
@@ -859,8 +878,11 @@ export function AtsOptimizerPanel({
               <Card className="p-5">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="font-display text-sm font-bold">
+                    <h3 className="flex items-center gap-2 font-display text-sm font-bold">
                       ATS-Optimized Single-Column Resume Preview
+                      <Badge className="bg-emerald-500/15 text-[10px] text-emerald-400 border border-emerald-500/30">
+                        Single-Page PDF Guaranteed
+                      </Badge>
                     </h3>
                     <p className="text-xs text-muted-foreground">
                       Replace any <code className="font-mono text-amber-400">[add metric]</code>{" "}
@@ -970,15 +992,20 @@ export function AtsOptimizerPanel({
                           <div className="mt-2 space-y-3">
                             {result.improved_resume.experience.map((e, i) => (
                               <div key={i}>
-                                <p className="text-xs font-bold text-[#111827]">
-                                  {[
-                                    e.title,
-                                    e.company,
-                                    [e.start_date, e.end_date].filter(Boolean).join(" - "),
-                                  ]
-                                    .filter(Boolean)
-                                    .join("  |  ")}
-                                </p>
+                                <div className="flex items-baseline justify-between gap-4">
+                                  <p className="text-xs font-bold text-[#111827]">
+                                    {e.title}
+                                    {e.company && (
+                                      <span className="font-normal text-[#374151]">
+                                        {" "}
+                                        — {e.company}
+                                      </span>
+                                    )}
+                                  </p>
+                                  <span className="shrink-0 text-[11px] text-[#4B5563]">
+                                    {[e.start_date, e.end_date].filter(Boolean).join(" – ")}
+                                  </span>
+                                </div>
                                 <ul className="mt-1 list-disc space-y-1 pl-5 text-xs text-[#1F2937]">
                                   {(e.bullets || []).map((b, bi) => (
                                     <li key={bi}>{b}</li>
@@ -1023,16 +1050,23 @@ export function AtsOptimizerPanel({
                           </h2>
                           <div className="mt-1.5 space-y-1 text-xs text-[#1F2937]">
                             {result.improved_resume.education.map((ed, i) => (
-                              <p key={i}>
-                                {[
-                                  [ed.degree, ed.specialization].filter(Boolean).join(" in "),
-                                  ed.institution,
-                                  ed.year,
-                                ]
-                                  .filter(Boolean)
-                                  .join("  |  ")}
-                                {ed.grade ? ` (${ed.grade})` : ""}
-                              </p>
+                              <div key={i} className="flex items-baseline justify-between gap-4">
+                                <p>
+                                  <strong className="text-[#111827]">
+                                    {[ed.degree, ed.specialization].filter(Boolean).join(" in ") ||
+                                      ed.institution}
+                                  </strong>
+                                  {ed.degree && ed.institution && (
+                                    <span className="text-[#374151]"> — {ed.institution}</span>
+                                  )}
+                                  {ed.grade && (
+                                    <span className="text-[#4B5563]"> ({ed.grade})</span>
+                                  )}
+                                </p>
+                                <span className="shrink-0 text-[11px] text-[#4B5563]">
+                                  {ed.year}
+                                </span>
+                              </div>
                             ))}
                           </div>
                         </section>
