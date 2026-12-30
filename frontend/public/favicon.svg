@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="0 0 150 150" aria-label="TalentLens AI">
+<style>@media(prefers-color-scheme:dark){.word{fill:#fafaff}}@media(prefers-reduced-motion:no-preference){.t{animation:t 3s infinite}.l{animation:l 3s infinite}}@keyframes t{23%{transform:translate(-5px,-6px)}54%,100%{transform:none}}@keyframes l{23%{transform:translate(5px,6px)}54%,100%{transform:none}}</style>
+<defs><linearGradient id="ink" x2=".7" y2="1"><stop stop-color="#b69cff"/><stop offset="1" stop-color="#6641ff"/></linearGradient></defs>
+<path class="t" transform="translate(0 0)" fill="url(#ink)" d="M9 48L24 23H99L84 48H65L45 125H17L37 48Z"/>
+<path class="l" transform="translate(0 0)" fill="#8061ff" d="M53 125L71 56H98L87 100H142L127 125Z"/>
+</svg>

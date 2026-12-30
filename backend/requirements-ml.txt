@@ -1,0 +1,6 @@
+# Optional heavy ML dependencies (install separately when deploying with >= 2GB RAM)
+# sentence-transformers==3.4.1
+# spacy==3.8.4
+# After installing spacy, run: python -m spacy download en_core_web_sm
+# For Supabase Storage:
+# supabase==2.12.0
