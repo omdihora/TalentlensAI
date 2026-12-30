@@ -14,7 +14,9 @@ import { CSS } from "@dnd-kit/utilities";
 import { toast } from "sonner";
 import { Download, Kanban, LayoutGrid, List, Mail, Search, Send, Star, Trash2, Users, XCircle } from "lucide-react";
 import { api, API_BASE_URL } from "@/api/client";
+import { EmailComposerModal, type EmailRecipient } from "@/components/EmailComposerModal";
 import { Badge, Button, Card, EmptyState, Input, ScoreRing } from "@/components/ui/primitives";
+import { useAuthStore } from "@/stores/authStore";
 import { formatScore, statusLabel } from "@/lib/utils";
 import type { CandidateListItem } from "@/types";
 
@@ -94,40 +96,31 @@ function KanbanColumn({ col, items }: { col: { key: string; title: string }; ite
 
 export function CandidatesPage({ shortlistedOnly = false }: { shortlistedOnly?: boolean }) {
   const qc = useQueryClient();
+  const user = useAuthStore((s) => s.user);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState(shortlistedOnly ? "shortlisted" : "");
   const [viewMode, setViewMode] = useState<"table" | "grid" | "kanban">(shortlistedOnly ? "grid" : "table");
-  const [sendingMailId, setSendingMailId] = useState<string | null>(null);
-  const [sendingBulkMail, setSendingBulkMail] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [composerRecipients, setComposerRecipients] = useState<EmailRecipient[]>([]);
+  const [composerTemplate, setComposerTemplate] = useState("interview");
 
-  const sendInterviewMail = async (c: CandidateListItem) => {
-    setSendingMailId(c.id);
-    try {
-      const { data } = await api.post(`/candidates/${c.id}/send-interview-mail/`, {
-        role_title: c.best_match?.job_title || "the shortlisted role",
-      });
-      toast.success(`Interview invite sent to ${data.email} (via ${data.provider})`);
-    } catch (err: any) {
-      toast.error(err.response?.data?.detail || "Could not send interview mail.");
-    } finally {
-      setSendingMailId(null);
-    }
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
-  const sendBulkShortlistedMail = async () => {
-    setSendingBulkMail(true);
-    try {
-      const { data } = await api.post("/candidates/send-interview-mail-bulk/");
-      if (data.sent_count > 0) {
-        toast.success(`Sent ${data.sent_count} interview invite(s) via ${(data.providers || []).join(", ")}!`);
-      } else {
-        toast.warning("No shortlisted candidates with valid emails found.");
-      }
-    } catch {
-      toast.error("Could not send bulk interview emails.");
-    } finally {
-      setSendingBulkMail(false);
-    }
+  const openComposerFor = (candidates: CandidateListItem[], tpl = "interview") => {
+    const recs = candidates
+      .filter((c) => c.email && c.email.includes("@"))
+      .map((c) => ({
+        id: c.id,
+        name: c.full_name,
+        email: c.email,
+        role: c.best_match?.job_title || "the open role",
+      }));
+    setComposerRecipients(recs);
+    setComposerTemplate(tpl);
+    setComposerOpen(true);
   };
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
@@ -217,15 +210,28 @@ export function CandidatesPage({ shortlistedOnly = false }: { shortlistedOnly?: 
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            variant={selectedIds.length > 0 ? "primary" : "outline"}
+            onClick={() =>
+              openComposerFor(
+                selectedIds.length > 0 ? list.filter((c) => selectedIds.includes(c.id)) : [],
+                shortlistedOnly ? "interview" : "followup"
+              )
+            }
+            className="gap-1.5 rounded-xl"
+          >
+            <Mail className="h-3.5 w-3.5" />
+            {selectedIds.length > 0 ? `Send Mail (${selectedIds.length})` : "Compose Mail"}
+          </Button>
           {shortlistedOnly && list.length > 0 && (
             <Button
               size="sm"
-              disabled={sendingBulkMail}
-              onClick={sendBulkShortlistedMail}
+              onClick={() => openComposerFor(list, "interview")}
               className="rounded-xl bg-[#10B981] text-white hover:bg-[#059669]"
             >
               <Send className="h-3.5 w-3.5" />
-              {sendingBulkMail ? "Sending..." : "Send Mail to All Shortlisted"}
+              Edit & Mail All Shortlisted
             </Button>
           )}
           <Button variant="outline" size="sm" onClick={exportCsv}>
@@ -300,12 +306,21 @@ export function CandidatesPage({ shortlistedOnly = false }: { shortlistedOnly?: 
           {list.map((c) => (
             <Card key={c.id} className="glass-surface p-5 flex flex-col justify-between gap-4 hover:border-[#7657FF]/45 transition-all">
               <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <Link to={`/candidates/${c.id}`} className="font-display text-base font-bold hover:text-[#7657FF] truncate block">
-                    {c.full_name}
-                  </Link>
-                  <p className="text-xs text-muted-foreground truncate">{c.email || "Not provided"}</p>
-                  <p className="mt-1 font-mono text-[11px] text-muted-foreground">{c.total_experience_years}y · {c.top_education}</p>
+                <div className="flex min-w-0 items-start gap-2.5">
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.includes(c.id)}
+                    onChange={() => toggleSelect(c.id)}
+                    aria-label={`Select ${c.full_name}`}
+                    className="mt-1 h-4 w-4 shrink-0 rounded accent-indigo-500"
+                  />
+                  <div className="min-w-0">
+                    <Link to={`/candidates/${c.id}`} className="font-display text-base font-bold hover:text-[#7657FF] truncate block">
+                      {c.full_name}
+                    </Link>
+                    <p className="text-xs text-muted-foreground truncate">{c.email || "Not provided"}</p>
+                    <p className="mt-1 font-mono text-[11px] text-muted-foreground">{c.total_experience_years}y · {c.top_education}</p>
+                  </div>
                 </div>
                 {c.best_match && <ScoreRing score={c.best_match.overall_score} size={56} strokeWidth={5} />}
               </div>
@@ -321,12 +336,11 @@ export function CandidatesPage({ shortlistedOnly = false }: { shortlistedOnly?: 
                     <Button
                       variant="outline"
                       size="sm"
-                      disabled={sendingMailId === c.id}
-                      onClick={() => sendInterviewMail(c)}
+                      onClick={() => openComposerFor([c], c.review_status === "rejected" ? "rejection" : "interview")}
                       className="rounded-lg border-[#10B981]/35 text-[#10B981] hover:bg-[#10B981]/10"
-                      title="Send interview invitation email"
+                      title="Compose & edit email"
                     >
-                      <Mail className="h-3.5 w-3.5" /> {sendingMailId === c.id ? "Sending..." : "Mail"}
+                      <Mail className="h-3.5 w-3.5" /> Mail
                     </Button>
                   )}
                   <Button
@@ -362,6 +376,15 @@ export function CandidatesPage({ shortlistedOnly = false }: { shortlistedOnly?: 
             <table className="w-full text-left text-sm">
               <thead className="bg-muted/30 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                 <tr>
+                  <th className="w-10 px-4 py-3">
+                    <input
+                      type="checkbox"
+                      checked={list.length > 0 && selectedIds.length === list.length}
+                      onChange={(e) => setSelectedIds(e.target.checked ? list.map((x) => x.id) : [])}
+                      aria-label="Select all candidates"
+                      className="h-4 w-4 rounded accent-indigo-500"
+                    />
+                  </th>
                   <th className="px-5 py-3">Candidate</th>
                   <th className="px-5 py-3">Exp</th>
                   <th className="px-5 py-3">Skills</th>
@@ -373,6 +396,15 @@ export function CandidatesPage({ shortlistedOnly = false }: { shortlistedOnly?: 
               <tbody className="divide-y divide-border/50">
                 {list.map((c) => (
                   <tr key={c.id} className="hover:bg-accent/25 transition-colors">
+                    <td className="px-4 py-3.5">
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.includes(c.id)}
+                        onChange={() => toggleSelect(c.id)}
+                        aria-label={`Select ${c.full_name}`}
+                        className="h-4 w-4 rounded accent-indigo-500"
+                      />
+                    </td>
                     <td className="px-5 py-3.5">
                       <Link to={`/candidates/${c.id}`} className="font-semibold hover:text-[#7657FF]">{c.full_name}</Link>
                       <div className="text-xs text-muted-foreground">{c.email || "Not provided"}</div>
@@ -393,14 +425,13 @@ export function CandidatesPage({ shortlistedOnly = false }: { shortlistedOnly?: 
                     </td>
                     <td className="px-5 py-3.5 text-right">
                       <div className="flex justify-end gap-1">
-                        {c.email && (c.review_status === "shortlisted" || c.review_status === "selected") && (
+                        {c.email && (
                           <Button
                             variant="outline"
                             size="sm"
-                            disabled={sendingMailId === c.id}
-                            onClick={() => sendInterviewMail(c)}
+                            onClick={() => openComposerFor([c], c.review_status === "rejected" ? "rejection" : "interview")}
                             className="border-[#10B981]/35 text-[#10B981] hover:bg-[#10B981]/10"
-                            title="Send interview invitation email"
+                            title="Compose & edit email"
                           >
                             <Mail className="h-3.5 w-3.5" /> Mail
                           </Button>
@@ -439,6 +470,15 @@ export function CandidatesPage({ shortlistedOnly = false }: { shortlistedOnly?: 
           </div>
         </Card>
       )}
+
+      <EmailComposerModal
+        open={composerOpen}
+        onClose={() => setComposerOpen(false)}
+        initialRecipients={composerRecipients}
+        defaultTemplate={composerTemplate}
+        companyName={user?.organization_name || "TalentLens AI"}
+        onSent={() => setSelectedIds([])}
+      />
     </div>
   );
 }

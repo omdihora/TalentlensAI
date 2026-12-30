@@ -491,9 +491,137 @@ class CandidateBulkInterviewMailView(APIView):
         return Response({"sent_count": len(sent), "sent": sent, "skipped": skipped, "providers": sorted(providers)})
 
 
+class CandidateSendCustomMailView(APIView):
+    """Send editable/custom emails to one or multiple candidates and/or extra email addresses."""
+    permission_classes = [permissions.IsAuthenticated, IsRecruiterOrAdmin]
+
+    def post(self, request):
+        import html as html_lib
+        import re as _re
+        from accounts.email_service import send_talentlens_email
+        from notifications.models import Notification
+
+        subject_tpl = str(request.data.get("subject") or "").strip()
+        body_tpl = str(request.data.get("body") or "").strip()
+        if not subject_tpl or not body_tpl:
+            return Response({"detail": "Both subject and message body are required."}, status=400)
+
+        org = request.user.organization
+        org_name = org.name if org else "TalentLens AI"
+        default_role = str(request.data.get("role_title") or "the open role").strip()
+        candidate_ids = request.data.get("candidate_ids") or []
+        extra_emails_raw = request.data.get("extra_emails") or []
+        if isinstance(extra_emails_raw, str):
+            extra_emails_raw = [x.strip() for x in _re.split(r"[,;\s\n]+", extra_emails_raw) if x.strip()]
+
+        recipients = []
+        seen_emails = set()
+
+        if candidate_ids:
+            cands = Candidate.objects.filter(organization=org, id__in=candidate_ids)
+            for cand in cands:
+                addr = (cand.email or "").strip()
+                if not addr or "@" not in addr:
+                    continue
+                low = addr.lower()
+                if low in seen_emails:
+                    continue
+                seen_emails.add(low)
+                best_match = cand.matches.select_related("job").order_by("-overall_score").first()
+                role = (best_match.job.title if best_match and best_match.job else "") or default_role
+                recipients.append({
+                    "email": addr,
+                    "name": cand.full_name or "Candidate",
+                    "role": role,
+                    "fallback_email": _get_candidate_fallback_email(cand),
+                })
+
+        for raw_addr in extra_emails_raw:
+            addr = str(raw_addr or "").strip()
+            if not addr or "@" not in addr or "." not in addr.split("@")[-1]:
+                continue
+            low = addr.lower()
+            if low in seen_emails:
+                continue
+            seen_emails.add(low)
+            recipients.append({
+                "email": addr,
+                "name": addr.split("@")[0].replace(".", " ").replace("_", " ").title(),
+                "role": default_role,
+                "fallback_email": "",
+            })
+
+        if not recipients:
+            return Response({"detail": "Please select at least one valid recipient email."}, status=400)
+
+        sent = []
+        failed = []
+        providers = set()
+
+        def _render_tpl(tpl: str, rec: dict) -> str:
+            return (
+                tpl.replace("{{name}}", rec["name"])
+                .replace("{{email}}", rec["email"])
+                .replace("{{role}}", rec["role"])
+                .replace("{{company}}", org_name)
+            )
+
+        for rec in recipients:
+            subj = _render_tpl(subject_tpl, rec)
+            text_body = _render_tpl(body_tpl, rec)
+            safe_paragraphs = "".join(
+                f"<p style='margin:0 0 12px 0;line-height:1.6;color:#1F2937;'>{html_lib.escape(p).replace(chr(10), '<br/>')}</p>"
+                for p in text_body.split("\n\n")
+                if p.strip()
+            )
+            html_body = (
+                "<div style='font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#FFFFFF;border:1px solid #E5E7EB;border-radius:12px;'>"
+                f"<div style='font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6366F1;margin-bottom:14px;'>{html_lib.escape(org_name)}</div>"
+                f"{safe_paragraphs}"
+                f"<hr style='border:none;border-top:1px solid #E5E7EB;margin:20px 0;'/>"
+                f"<p style='font-size:11px;color:#6B7280;margin:0;'>Sent via {html_lib.escape(org_name)} · TalentLens AI</p>"
+                "</div>"
+            )
+            try:
+                res = send_talentlens_email(
+                    rec["email"],
+                    subj,
+                    html_body,
+                    text_body,
+                    fallback_email=rec["fallback_email"],
+                )
+                providers.add(res.get("provider", "console_dev"))
+                sent.append({
+                    "email": res.get("sent_to", rec["email"]),
+                    "name": rec["name"],
+                    "provider": res.get("provider", "console_dev"),
+                    "used_fallback": res.get("used_fallback", False),
+                })
+            except Exception as exc:
+                failed.append({"email": rec["email"], "error": str(exc)[:180]})
+
+        if sent:
+            Notification.objects.create(
+                organization=org,
+                user=request.user,
+                title="Custom Emails Sent",
+                message=f"Sent {len(sent)} email(s) via {', '.join(sorted(providers)) or 'email service'}.",
+                notification_type="success",
+                link="/recruiter/candidates",
+            )
+        return Response({
+            "sent_count": len(sent),
+            "failed_count": len(failed),
+            "sent": sent,
+            "failed": failed,
+            "providers": sorted(providers),
+        })
+
+
 urlpatterns = [
     path("", CandidateListView.as_view(), name="candidate-list"),
     path("compare/", CandidateCompareView.as_view(), name="candidate-compare"),
+    path("send-custom-mail/", CandidateSendCustomMailView.as_view(), name="candidate-send-custom-mail"),
     path("send-interview-mail-bulk/", CandidateBulkInterviewMailView.as_view(), name="candidate-bulk-interview-mail"),
     path("<uuid:pk>/", CandidateDetailView.as_view(), name="candidate-detail"),
     path("<uuid:pk>/notes/", CandidateNoteCreateView.as_view(), name="candidate-notes"),
