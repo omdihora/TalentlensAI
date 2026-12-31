@@ -104,6 +104,21 @@ export function CandidatesPage({ shortlistedOnly = false }: { shortlistedOnly?: 
   const [composerOpen, setComposerOpen] = useState(false);
   const [composerRecipients, setComposerRecipients] = useState<EmailRecipient[]>([]);
   const [composerTemplate, setComposerTemplate] = useState("interview");
+  const [sendingMailId, setSendingMailId] = useState<string | null>(null);
+
+  const sendDirectMail = async (c: CandidateListItem) => {
+    setSendingMailId(c.id);
+    try {
+      const { data } = await api.post(`/candidates/${c.id}/send-interview-mail/`, {
+        role_title: c.best_match?.job_title || "the open role",
+      });
+      toast.success(`Mail sent directly to ${data.email} (via ${data.provider})!`);
+    } catch (err: any) {
+      toast.error(err?.response?.data?.detail || "Could not send email.");
+    } finally {
+      setSendingMailId(null);
+    }
+  };
 
   const toggleSelect = (id: string) => {
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
@@ -331,27 +346,39 @@ export function CandidatesPage({ shortlistedOnly = false }: { shortlistedOnly?: 
                 <Badge variant={c.review_status === "shortlisted" ? "success" : "default"}>
                   {statusLabel(c.review_status)}
                 </Badge>
-                <div className="flex items-center gap-1">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {c.email && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => openComposerFor([c], c.review_status === "rejected" ? "rejection" : "interview")}
-                      className="rounded-lg border-[#10B981]/35 text-[#10B981] hover:bg-[#10B981]/10"
-                      title="Compose & edit email"
-                    >
-                      <Mail className="h-3.5 w-3.5" /> Mail
-                    </Button>
+                    <>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => openComposerFor([c], c.review_status === "rejected" ? "rejection" : "interview")}
+                        className="h-8 rounded-lg border-indigo-500/35 bg-indigo-500/10 px-2.5 text-[11px] font-semibold text-indigo-400 hover:bg-indigo-500 hover:text-white"
+                        title="Edit subject & message before sending"
+                      >
+                        <Mail className="h-3.5 w-3.5" /> Edit Mail
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={sendingMailId === c.id}
+                        onClick={() => sendDirectMail(c)}
+                        className="h-8 rounded-lg border-[#10B981]/35 bg-[#10B981]/10 px-2.5 text-[11px] font-semibold text-[#10B981] hover:bg-[#10B981] hover:text-white"
+                        title="Send interview invite directly in one click"
+                      >
+                        <Send className="h-3.5 w-3.5" /> {sendingMailId === c.id ? "Sending..." : "Send Mail"}
+                      </Button>
+                    </>
                   )}
                   <Button
                     variant="outline"
                     size="sm"
                     disabled={c.review_status === "rejected"}
                     onClick={() => updateCandidateStatus(c.id, "rejected", c.review_status)}
-                    className={`rounded-lg ${
+                    className={`h-8 rounded-lg px-2.5 text-[11px] font-semibold ${
                       c.review_status === "rejected"
                         ? "border-[#EF4444] bg-[#EF4444] text-white"
-                        : "border-[#EF4444]/35 text-[#EF4444] hover:bg-[#EF4444]/10"
+                        : "border-[#EF4444]/35 bg-[#EF4444]/10 text-[#EF4444] hover:bg-[#EF4444] hover:text-white"
                     }`}
                     title="Reject & send rejection email"
                   >
@@ -360,11 +387,12 @@ export function CandidatesPage({ shortlistedOnly = false }: { shortlistedOnly?: 
                   <Button
                     variant="ghost"
                     size="icon"
+                    className="h-8 w-8"
                     onClick={() => updateCandidateStatus(c.id, c.review_status === "shortlisted" ? "under_review" : "shortlisted", c.review_status)}
                   >
                     <Star className={`h-4 w-4 ${c.review_status === "shortlisted" ? "fill-amber-400 text-amber-400" : ""}`} />
                   </Button>
-                  <Link to={`/candidates/${c.id}`}><Button variant="outline" size="sm">Open</Button></Link>
+                  <Link to={`/candidates/${c.id}`}><Button variant="outline" size="sm" className="h-8 rounded-lg px-2.5 text-[11px]">Open</Button></Link>
                 </div>
               </div>
             </Card>
@@ -424,28 +452,40 @@ export function CandidatesPage({ shortlistedOnly = false }: { shortlistedOnly?: 
                       </Badge>
                     </td>
                     <td className="px-5 py-3.5 text-right">
-                      <div className="flex justify-end gap-1">
+                      <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
                         {c.email && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => openComposerFor([c], c.review_status === "rejected" ? "rejection" : "interview")}
-                            className="border-[#10B981]/35 text-[#10B981] hover:bg-[#10B981]/10"
-                            title="Compose & edit email"
-                          >
-                            <Mail className="h-3.5 w-3.5" /> Mail
-                          </Button>
+                          <>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => openComposerFor([c], c.review_status === "rejected" ? "rejection" : "interview")}
+                              className="h-8 rounded-lg border-indigo-500/35 bg-indigo-500/10 px-2.5 text-[11px] font-semibold text-indigo-400 hover:bg-indigo-500 hover:text-white"
+                              title="Edit subject & message before sending"
+                            >
+                              <Mail className="h-3.5 w-3.5" /> Edit Mail
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              disabled={sendingMailId === c.id}
+                              onClick={() => sendDirectMail(c)}
+                              className="h-8 rounded-lg border-[#10B981]/35 bg-[#10B981]/10 px-2.5 text-[11px] font-semibold text-[#10B981] hover:bg-[#10B981] hover:text-white"
+                              title="Send interview invite directly in one click"
+                            >
+                              <Send className="h-3.5 w-3.5" /> {sendingMailId === c.id ? "Sending..." : "Send Mail"}
+                            </Button>
+                          </>
                         )}
                         <Button
                           variant="outline"
                           size="sm"
                           disabled={c.review_status === "rejected"}
                           onClick={() => updateCandidateStatus(c.id, "rejected", c.review_status)}
-                          className={
+                          className={`h-8 rounded-lg px-2.5 text-[11px] font-semibold ${
                             c.review_status === "rejected"
                               ? "border-[#EF4444] bg-[#EF4444] text-white"
-                              : "border-[#EF4444]/35 text-[#EF4444] hover:bg-[#EF4444]/10"
-                          }
+                              : "border-[#EF4444]/35 bg-[#EF4444]/10 text-[#EF4444] hover:bg-[#EF4444] hover:text-white"
+                          }`}
                           title="Reject & send rejection email"
                         >
                           <XCircle className="h-3.5 w-3.5" /> {c.review_status === "rejected" ? "Rejected" : "Reject"}
@@ -453,12 +493,13 @@ export function CandidatesPage({ shortlistedOnly = false }: { shortlistedOnly?: 
                         <Button
                           variant="ghost"
                           size="icon"
+                          className="h-8 w-8"
                           onClick={() => updateCandidateStatus(c.id, c.review_status === "shortlisted" ? "under_review" : "shortlisted", c.review_status)}
                         >
                           <Star className={`h-4 w-4 ${c.review_status === "shortlisted" ? "fill-amber-400 text-amber-400" : ""}`} />
                         </Button>
-                        <Link to={`/candidates/${c.id}`}><Button variant="outline" size="sm">View</Button></Link>
-                        <Button variant="ghost" size="icon" onClick={() => handleDelete(c.id)}>
+                        <Link to={`/candidates/${c.id}`}><Button variant="outline" size="sm" className="h-8 rounded-lg px-2.5 text-[11px]">View</Button></Link>
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleDelete(c.id)}>
                           <Trash2 className="h-4 w-4 text-rose-500" />
                         </Button>
                       </div>
