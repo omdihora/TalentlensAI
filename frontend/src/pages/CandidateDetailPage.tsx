@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Download,
   FileText,
+  Mail,
   Target,
   Star,
   AlertTriangle,
@@ -25,6 +26,8 @@ import { Badge, Button, Card, ScoreRing, Skeleton, Textarea } from "@/components
 import { SkillMatchNetwork } from "@/components/visuals/SkillMatchNetwork";
 import { InterviewCopilotCard } from "@/components/InterviewCopilotCard";
 import { AtsOptimizerPanel } from "@/components/AtsOptimizerPanel";
+import { EmailComposerModal } from "@/components/EmailComposerModal";
+import { useAuthStore } from "@/stores/authStore";
 import { statusLabel } from "@/lib/utils";
 
 const TABS = [
@@ -45,7 +48,9 @@ const TABS = [
 export function CandidateDetailPage() {
   const { id } = useParams();
   const qc = useQueryClient();
+  const user = useAuthStore((s) => s.user);
   const [activeTab, setActiveTab] = useState("Overview");
+  const [composerOpen, setComposerOpen] = useState(false);
   const [noteText, setNoteText] = useState("");
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [pdfStatus, setPdfStatus] = useState<"loading" | "ready" | "unavailable">("loading");
@@ -207,6 +212,16 @@ export function CandidateDetailPage() {
             >
               <Star className="h-3.5 w-3.5" /> Shortlist
             </Button>
+            {cand.email && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setComposerOpen(true)}
+                className="border-[#10B981]/35 text-[#10B981] hover:bg-[#10B981]/10"
+              >
+                <Mail className="h-3.5 w-3.5" /> Edit & Send Mail
+              </Button>
+            )}
             <Button variant="outline" size="sm" onClick={() => setWhyOpen(true)} disabled={!activeMatch}>
               Why this score?
             </Button>
@@ -614,6 +629,25 @@ export function CandidateDetailPage() {
           </Card>
         </div>
       )}
+
+      <EmailComposerModal
+        open={composerOpen}
+        onClose={() => setComposerOpen(false)}
+        initialRecipients={
+          cand.email
+            ? [
+                {
+                  id: cand.id,
+                  name: cand.full_name,
+                  email: cand.email,
+                  role: activeMatch?.job_title || "the open role",
+                },
+              ]
+            : []
+        }
+        defaultTemplate={cand.review_status === "rejected" ? "rejection" : "interview"}
+        companyName={user?.organization_name || "TalentLens AI"}
+      />
     </div>
   );
 }

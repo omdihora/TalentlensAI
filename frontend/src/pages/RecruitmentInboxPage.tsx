@@ -25,6 +25,8 @@ import {
   X,
   XCircle,
 } from "lucide-react";
+import { EmailComposerModal, type EmailRecipient } from "@/components/EmailComposerModal";
+import { useAuthStore } from "@/stores/authStore";
 import { api, API_BASE_URL } from "@/api/client";
 import { PremiumCard, StatCard } from "@/components/ui/PremiumCards";
 import { Badge, Button, EmptyState } from "@/components/ui/primitives";
@@ -80,7 +82,32 @@ function formatType(type: string): string {
 
 export function RecruitmentInboxPage() {
   const qc = useQueryClient();
+  const user = useAuthStore((s) => s.user);
   const [filter, setFilter] = useState("all");
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [composerRecipients, setComposerRecipients] = useState<EmailRecipient[]>([]);
+
+  const extractEmailAddr = (raw: string) => {
+    const m = (raw || "").match(/<([^>]+@[^>]+)>/);
+    return (m ? m[1] : raw || "").trim();
+  };
+
+  const openMailComposer = (item: any) => {
+    const email = extractEmailAddr(item.candidate_email || item.sender_email || "");
+    if (!email || !email.includes("@")) {
+      toast.error("No valid email address found for this message.");
+      return;
+    }
+    setComposerRecipients([
+      {
+        id: item.candidate_id || undefined,
+        name: getDisplayName(item),
+        email,
+        role: item.applied_role || "the open role",
+      },
+    ]);
+    setComposerOpen(true);
+  };
   const [dateFilter, setDateFilter] = useState("all");
   const [sortBy, setSortBy] = useState("newest");
   const [viewMode, setViewMode] = useState<"table" | "inbox">("table");
@@ -534,6 +561,13 @@ export function RecruitmentInboxPage() {
                       <td className="px-4 py-4 whitespace-nowrap text-center" onClick={(e) => e.stopPropagation()}>
                         <div className="inline-flex items-center gap-1.5">
                           <button
+                            onClick={() => openMailComposer(item)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/35 bg-indigo-500/10 px-2.5 py-1 text-[11px] font-semibold text-indigo-400 transition-all hover:bg-indigo-500 hover:text-white"
+                            title="Edit & send / re-send email"
+                          >
+                            <Mail className="h-3 w-3" /> Mail
+                          </button>
+                          <button
                             onClick={() => decideApplication(item, "accepted")}
                             disabled={item.processing_status === "accepted" || item.review_status === "selected"}
                             className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-all ${
@@ -680,6 +714,14 @@ export function RecruitmentInboxPage() {
           </>
         )}
       </AnimatePresence>
+
+      <EmailComposerModal
+        open={composerOpen}
+        onClose={() => setComposerOpen(false)}
+        initialRecipients={composerRecipients}
+        defaultTemplate="interview"
+        companyName={user?.organization_name || "TalentLens AI"}
+      />
     </div>
   );
 }

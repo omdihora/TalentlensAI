@@ -68,12 +68,14 @@ export function EmailComposerModal({
   const [body, setBody] = useState("");
   const [preview, setPreview] = useState(false);
   const [sending, setSending] = useState(false);
+  const [sentTotal, setSentTotal] = useState(0);
 
   useEffect(() => {
     if (!open) return;
     setRecipients(initialRecipients);
     setExtraInput("");
     setPreview(false);
+    setSentTotal(0);
     const tpl = TEMPLATES.find((t) => t.id === defaultTemplate) || TEMPLATES[0];
     setActiveTpl(tpl.id);
     setSubject(tpl.subject);
@@ -160,15 +162,15 @@ export function EmailComposerModal({
         role_title: sample.role || "the open role",
       });
       if (data.sent_count > 0) {
+        setSentTotal((prev) => prev + data.sent_count);
         toast.success(
-          `Sent ${data.sent_count} email(s) via ${(data.providers || []).join(", ") || "email service"}!`
+          `Sent ${data.sent_count} email(s) via ${(data.providers || []).join(", ") || "email service"}! You can edit and send again anytime.`
         );
       }
       if (data.failed_count > 0) {
         toast.warning(`${data.failed_count} email(s) failed to deliver.`);
       }
       onSent?.();
-      onClose();
     } catch (err: any) {
       toast.error(err?.response?.data?.detail || "Could not send emails.");
     } finally {
@@ -327,13 +329,19 @@ export function EmailComposerModal({
             </div>
 
             {/* Footer */}
-            <div className="flex items-center justify-between border-t border-white/10 px-5 py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-5 py-3.5">
               <span className="text-[11px] text-muted-foreground">
-                Placeholders auto-personalize for each candidate.
+                {sentTotal > 0 ? (
+                  <span className="font-semibold text-emerald-400">
+                    Sent {sentTotal} time{sentTotal === 1 ? "" : "s"} — edit above to send again anytime.
+                  </span>
+                ) : (
+                  "Placeholders auto-personalize for each candidate."
+                )}
               </span>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" onClick={onClose}>
-                  Cancel
+                  {sentTotal > 0 ? "Done" : "Cancel"}
                 </Button>
                 <Button
                   size="sm"
@@ -344,6 +352,8 @@ export function EmailComposerModal({
                   <Send className="h-3.5 w-3.5" />
                   {sending
                     ? "Sending..."
+                    : sentTotal > 0
+                    ? `Send Again (${recipients.length || 0})`
                     : `Send to ${recipients.length || 0} Recipient${recipients.length === 1 ? "" : "s"}`}
                 </Button>
               </div>
