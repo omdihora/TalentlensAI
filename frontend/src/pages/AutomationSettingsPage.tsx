@@ -91,6 +91,10 @@ export function AutomationSettingsPage() {
       });
   };
 
+  const activeEmails = (data?.connected_emails || []).filter(
+    (acc: any) => acc.status === "connected" || acc.status === "expired"
+  );
+
   return (
     <div className="max-w-4xl space-y-6">
       <div>
@@ -112,11 +116,15 @@ export function AutomationSettingsPage() {
                 <p className="text-xs text-muted-foreground">Gmail / Google Workspace OAuth 2.0</p>
               </div>
             </div>
-            <Badge variant={data?.connected_emails?.length ? "success" : "muted"}>
-              {data?.connected_emails?.length ? "Connected" : "Not Connected"}
+            <Badge variant={activeEmails.some((a: any) => a.status === "connected") ? "success" : "muted"}>
+              {activeEmails.some((a: any) => a.status === "connected")
+                ? "Connected"
+                : activeEmails.length > 0
+                ? "Reconnect Needed"
+                : "Not Connected"}
             </Badge>
           </div>
-          {(data?.connected_emails || []).map((acc: any) => (
+          {activeEmails.map((acc: any) => (
             <div key={acc.id} className="rounded-xl bg-muted/40 p-3 text-xs">
               <div className="font-semibold">{acc.email_address}</div>
               <div className="font-mono text-[10px] text-muted-foreground">Status: {acc.status} · Read-only OAuth</div>
@@ -124,20 +132,22 @@ export function AutomationSettingsPage() {
           ))}
           <div className="flex flex-wrap gap-2 pt-2">
             <Button onClick={() => connectGoogle(false)} size="sm" className="rounded-xl bg-foreground text-background dark:bg-white dark:text-black">
-              {data?.connected_emails?.length ? "Reconnect Email" : "Connect Company Email"}
+              {activeEmails.length > 0 ? "Reconnect Email" : "Connect Company Email"}
             </Button>
-            <Button onClick={syncNow} variant="outline" size="sm" className="rounded-xl">
-              <RefreshCw className="h-3.5 w-3.5" /> Sync Now
-            </Button>
-            {data?.connected_emails?.length > 0 && (
-              <Button
-                onClick={() => disconnectEmail(data.connected_emails[0])}
-                variant="outline"
-                size="sm"
-                className="rounded-xl border-rose-500/35 text-rose-500 hover:bg-rose-500/10"
-              >
-                <Unlink className="h-3.5 w-3.5" /> Disconnect Mail
-              </Button>
+            {activeEmails.length > 0 && (
+              <>
+                <Button onClick={syncNow} variant="outline" size="sm" className="rounded-xl">
+                  <RefreshCw className="h-3.5 w-3.5" /> Sync Now
+                </Button>
+                <Button
+                  onClick={() => disconnectEmail(activeEmails[0])}
+                  variant="outline"
+                  size="sm"
+                  className="rounded-xl border-rose-500/35 text-rose-500 hover:bg-rose-500/10"
+                >
+                  <Unlink className="h-3.5 w-3.5" /> Disconnect Mail
+                </Button>
+              </>
             )}
           </div>
         </PremiumCard>
