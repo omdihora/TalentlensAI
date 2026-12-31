@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { FileSpreadsheet, Mail, RefreshCw, ShieldCheck } from "lucide-react";
+import { FileSpreadsheet, Mail, RefreshCw, ShieldCheck, Unlink } from "lucide-react";
 import { api, API_BASE_URL } from "@/api/client";
 import { PremiumCard } from "@/components/ui/PremiumCards";
 import { Badge, Button } from "@/components/ui/primitives";
@@ -65,6 +65,18 @@ export function AutomationSettingsPage() {
     qc.invalidateQueries({ queryKey: ["automation-settings"] });
   };
 
+  const disconnectEmail = async (acc: any) => {
+    try {
+      await api.delete(`/inbox/accounts/${acc.id}/`);
+      toast.success(`Disconnected ${acc.email_address}. You can now connect a new Gmail account.`);
+      qc.invalidateQueries({ queryKey: ["automation-settings"] });
+      qc.invalidateQueries({ queryKey: ["inbox-stats"] });
+      qc.invalidateQueries({ queryKey: ["inbox-list"] });
+    } catch (err: any) {
+      toast.error(err?.response?.data?.detail || "Could not disconnect email account.");
+    }
+  };
+
   const downloadExcel = () => {
     const token = localStorage.getItem("tl_access_token");
     fetch(`${API_BASE_URL}/inbox/export/excel/`, { headers: { Authorization: `Bearer ${token}` } })
@@ -117,6 +129,16 @@ export function AutomationSettingsPage() {
             <Button onClick={syncNow} variant="outline" size="sm" className="rounded-xl">
               <RefreshCw className="h-3.5 w-3.5" /> Sync Now
             </Button>
+            {data?.connected_emails?.length > 0 && (
+              <Button
+                onClick={() => disconnectEmail(data.connected_emails[0])}
+                variant="outline"
+                size="sm"
+                className="rounded-xl border-rose-500/35 text-rose-500 hover:bg-rose-500/10"
+              >
+                <Unlink className="h-3.5 w-3.5" /> Disconnect Mail
+              </Button>
+            )}
           </div>
         </PremiumCard>
 
