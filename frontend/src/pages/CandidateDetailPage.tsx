@@ -646,7 +646,7 @@ export function CandidateDetailPage() {
             : []
         }
         defaultTemplate={cand.review_status === "rejected" ? "rejection" : "interview"}
-        companyName={user?.organization_name || "TalentLens AI"}
+        companyName="Infinite Softtech"
       />
     </div>
   );

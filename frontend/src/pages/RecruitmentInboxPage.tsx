@@ -720,7 +720,7 @@ export function RecruitmentInboxPage() {
         onClose={() => setComposerOpen(false)}
         initialRecipients={composerRecipients}
         defaultTemplate="interview"
-        companyName={user?.organization_name || "TalentLens AI"}
+        companyName="Infinite Softtech"
       />
     </div>
   );

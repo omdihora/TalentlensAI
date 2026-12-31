@@ -476,7 +476,7 @@ export function CandidatesPage({ shortlistedOnly = false }: { shortlistedOnly?: 
         onClose={() => setComposerOpen(false)}
         initialRecipients={composerRecipients}
         defaultTemplate={composerTemplate}
-        companyName={user?.organization_name || "TalentLens AI"}
+        companyName="Infinite Softtech"
         onSent={() => setSelectedIds([])}
       />
     </div>

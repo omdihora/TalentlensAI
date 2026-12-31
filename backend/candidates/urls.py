@@ -465,7 +465,7 @@ class CandidateBulkInterviewMailView(APIView):
         from notifications.models import Notification
 
         org = request.user.organization
-        org_name = org.name if org else "TalentLens AI"
+        org_name = org.name if org and org.name and org.name.lower() not in ("talentlens ai", "om dihora") else "Infinite Softtech"
         qs = Candidate.objects.filter(organization=org, review_status="shortlisted")
         sent = []
         skipped = []
@@ -507,7 +507,7 @@ class CandidateSendCustomMailView(APIView):
             return Response({"detail": "Both subject and message body are required."}, status=400)
 
         org = request.user.organization
-        org_name = org.name if org else "TalentLens AI"
+        org_name = org.name if org and org.name and org.name.lower() not in ("talentlens ai", "om dihora") else "Infinite Softtech"
         default_role = str(request.data.get("role_title") or "the open role").strip()
         candidate_ids = request.data.get("candidate_ids") or []
         extra_emails_raw = request.data.get("extra_emails") or []
@@ -527,7 +527,7 @@ class CandidateSendCustomMailView(APIView):
                 if low in seen_emails:
                     continue
                 seen_emails.add(low)
-                best_match = cand.matches.select_related("job").order_by("-overall_score").first()
+                best_match = cand.matching_results.select_related("job").order_by("-overall_score").first()
                 role = (best_match.job.title if best_match and best_match.job else "") or default_role
                 recipients.append({
                     "email": addr,

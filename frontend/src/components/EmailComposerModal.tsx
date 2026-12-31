@@ -51,7 +51,7 @@ export function EmailComposerModal({
   onClose,
   initialRecipients = [],
   defaultTemplate = "interview",
-  companyName = "TalentLens AI",
+  companyName = "Infinite Softtech",
   onSent,
 }: {
   open: boolean;
