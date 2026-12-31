@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   Briefcase,
@@ -29,10 +30,12 @@ const LINKS = [
 export function CandidateLayout() {
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
+  const qc = useQueryClient();
 
   const handleLogout = async () => {
+    qc.clear();
     await logout();
-    navigate("/candidate/login");
+    navigate("/candidate/login", { replace: true });
   };
 
   return (

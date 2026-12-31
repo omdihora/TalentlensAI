@@ -1,43 +1,50 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuthStore } from "@/stores/authStore";
 import { SplashScreen } from "@/components/SplashScreen";
 import { AppLayout } from "@/layouts/AppLayout";
 import { CandidateLayout } from "@/layouts/CandidateLayout";
 import { LandingPage } from "@/pages/LandingPage";
-import {
-  ForgotPasswordPage,
-  ResetPasswordPage,
-  VerifyEmailPage,
-} from "@/pages/AuthPages";
-import {
-  AdminLoginPage,
-  CandidateLoginPage,
-  CandidateRegisterPage,
-  RecruiterLoginPage,
-} from "@/pages/PortalAuthPages";
-import {
-  CandidateApplicationsPage,
-  CandidateInterviewsPage,
-  CandidateJobsPage,
-  CandidatePortalDashboard,
-  CandidateProfilePage,
-  CandidateResumesPage,
-} from "@/pages/CandidatePortalPage";
-import { DashboardPage } from "@/pages/DashboardPage";
-import { UploadPage } from "@/pages/UploadPage";
-import { CandidatesPage } from "@/pages/CandidatesPage";
-import { CandidateDetailPage } from "@/pages/CandidateDetailPage";
-import { AtsOptimizerPage } from "@/pages/AtsOptimizerPage";
-import { JobsPage } from "@/pages/JobsPage";
-import { MatchingPage } from "@/pages/MatchingPage";
-import { ComparePage } from "@/pages/ComparePage";
-import { ReportsPage } from "@/pages/ReportsPage";
-import { RecruitmentInboxPage } from "@/pages/RecruitmentInboxPage";
-import { AutomationSettingsPage } from "@/pages/AutomationSettingsPage";
-import { ActivityHistoryPage, NotificationsPage } from "@/pages/NotificationsActivityPage";
-import { SettingsPage } from "@/pages/SettingsPage";
-import { AdminDashboardPage } from "@/pages/AdminDashboardPage";
+
+const ForgotPasswordPage = lazy(() => import("@/pages/AuthPages").then((m) => ({ default: m.ForgotPasswordPage })));
+const ResetPasswordPage = lazy(() => import("@/pages/AuthPages").then((m) => ({ default: m.ResetPasswordPage })));
+const VerifyEmailPage = lazy(() => import("@/pages/AuthPages").then((m) => ({ default: m.VerifyEmailPage })));
+
+const AdminLoginPage = lazy(() => import("@/pages/PortalAuthPages").then((m) => ({ default: m.AdminLoginPage })));
+const CandidateLoginPage = lazy(() => import("@/pages/PortalAuthPages").then((m) => ({ default: m.CandidateLoginPage })));
+const CandidateRegisterPage = lazy(() => import("@/pages/PortalAuthPages").then((m) => ({ default: m.CandidateRegisterPage })));
+const RecruiterLoginPage = lazy(() => import("@/pages/PortalAuthPages").then((m) => ({ default: m.RecruiterLoginPage })));
+
+const CandidateApplicationsPage = lazy(() => import("@/pages/CandidatePortalPage").then((m) => ({ default: m.CandidateApplicationsPage })));
+const CandidateInterviewsPage = lazy(() => import("@/pages/CandidatePortalPage").then((m) => ({ default: m.CandidateInterviewsPage })));
+const CandidateJobsPage = lazy(() => import("@/pages/CandidatePortalPage").then((m) => ({ default: m.CandidateJobsPage })));
+const CandidatePortalDashboard = lazy(() => import("@/pages/CandidatePortalPage").then((m) => ({ default: m.CandidatePortalDashboard })));
+const CandidateProfilePage = lazy(() => import("@/pages/CandidatePortalPage").then((m) => ({ default: m.CandidateProfilePage })));
+const CandidateResumesPage = lazy(() => import("@/pages/CandidatePortalPage").then((m) => ({ default: m.CandidateResumesPage })));
+
+const DashboardPage = lazy(() => import("@/pages/DashboardPage").then((m) => ({ default: m.DashboardPage })));
+const UploadPage = lazy(() => import("@/pages/UploadPage").then((m) => ({ default: m.UploadPage })));
+const CandidatesPage = lazy(() => import("@/pages/CandidatesPage").then((m) => ({ default: m.CandidatesPage })));
+const CandidateDetailPage = lazy(() => import("@/pages/CandidateDetailPage").then((m) => ({ default: m.CandidateDetailPage })));
+const AtsOptimizerPage = lazy(() => import("@/pages/AtsOptimizerPage").then((m) => ({ default: m.AtsOptimizerPage })));
+const JobsPage = lazy(() => import("@/pages/JobsPage").then((m) => ({ default: m.JobsPage })));
+const MatchingPage = lazy(() => import("@/pages/MatchingPage").then((m) => ({ default: m.MatchingPage })));
+const ComparePage = lazy(() => import("@/pages/ComparePage").then((m) => ({ default: m.ComparePage })));
+const ReportsPage = lazy(() => import("@/pages/ReportsPage").then((m) => ({ default: m.ReportsPage })));
+const RecruitmentInboxPage = lazy(() => import("@/pages/RecruitmentInboxPage").then((m) => ({ default: m.RecruitmentInboxPage })));
+const AutomationSettingsPage = lazy(() => import("@/pages/AutomationSettingsPage").then((m) => ({ default: m.AutomationSettingsPage })));
+const ActivityHistoryPage = lazy(() => import("@/pages/NotificationsActivityPage").then((m) => ({ default: m.ActivityHistoryPage })));
+const NotificationsPage = lazy(() => import("@/pages/NotificationsActivityPage").then((m) => ({ default: m.NotificationsPage })));
+const SettingsPage = lazy(() => import("@/pages/SettingsPage").then((m) => ({ default: m.SettingsPage })));
+const AdminDashboardPage = lazy(() => import("@/pages/AdminDashboardPage").then((m) => ({ default: m.AdminDashboardPage })));
+
+function PageLoader() {
+  return (
+    <div className="flex min-h-[40vh] items-center justify-center">
+      <div className="h-6 w-6 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
+    </div>
+  );
+}
 
 function RoleGuard({
   children,
@@ -68,6 +75,7 @@ export function App() {
   return (
     <>
       <SplashScreen />
+      <Suspense fallback={<PageLoader />}>
       <Routes>
         {/* Public */}
         <Route path="/" element={<LandingPage />} />
@@ -163,6 +171,7 @@ export function App() {
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Suspense>
     </>
   );
 }

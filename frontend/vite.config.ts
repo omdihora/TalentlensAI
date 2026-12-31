@@ -28,6 +28,7 @@ export default defineConfig({
           charts: ["recharts"],
           motion: ["framer-motion", "gsap"],
           query: ["@tanstack/react-query", "axios"],
+          icons: ["lucide-react"],
         },
       },
     },

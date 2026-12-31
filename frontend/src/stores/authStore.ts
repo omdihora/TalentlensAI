@@ -37,15 +37,25 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
   logout: async () => {
     const refresh = localStorage.getItem("tl_refresh_token");
-    try {
-      await api.post("/auth/logout/", { refresh });
-    } catch {
-      // ignore logout error
-    }
+    const access = localStorage.getItem("tl_access_token");
+    // Clear local session IMMEDIATELY (0ms instant sign out — never block on network!)
     localStorage.removeItem("tl_access_token");
     localStorage.removeItem("tl_refresh_token");
     localStorage.removeItem("tl_user");
-    set({ user: null, isAuthenticated: false });
+    try {
+      sessionStorage.setItem("tl_just_logged_out", "1");
+    } catch {}
+    set({ user: null, isAuthenticated: false, isLoading: false });
+    // Revoke token server-side in the background without blocking UI
+    if (refresh || access) {
+      api
+        .post(
+          "/auth/logout/",
+          { refresh },
+          access ? { headers: { Authorization: `Bearer ${access}` } } : undefined
+        )
+        .catch(() => {});
+    }
   },
   hydrate: async () => {
     const token = localStorage.getItem("tl_access_token");

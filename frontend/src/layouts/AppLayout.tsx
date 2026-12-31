@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
   Activity,
@@ -100,6 +100,7 @@ export function AppLayout() {
   const [cmdOpen, setCmdOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const { user, logout } = useAuthStore();
+  const qc = useQueryClient();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -175,8 +176,10 @@ export function AppLayout() {
   }, [navigate]);
 
   const handleLogout = async () => {
+    const role = user?.role;
+    qc.clear();
     await logout();
-    navigate("/login");
+    navigate(role === "admin" ? "/admin/login" : "/recruiter/login", { replace: true });
   };
 
   const pageTitle =
