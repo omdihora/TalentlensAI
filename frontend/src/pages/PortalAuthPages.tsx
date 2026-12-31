@@ -284,16 +284,16 @@ export function CandidateLoginPage() {
         <Link to="/" className="relative z-10"><AppLogo size={36} onDark /></Link>
         <div className="relative z-10 space-y-5">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#22D3EE]/20 px-3 py-1 font-mono text-[10px] font-semibold uppercase text-[#67E8F9]">
-            Candidate Career Hub
+            Candidate Workspace
           </span>
           <h2 className="font-display text-4xl font-extrabold leading-tight">
-            Your Next Opportunity Starts Here.
+            Turn Your Resume Into Offers.
           </h2>
           <p className="max-w-md text-sm text-sky-100/85">
-            Upload your resume, discover published job openings, apply in one click, and track your application progress cleanly.
+            Scan for hidden ATS mistakes, upgrade to a crisp single-page resume, and track every application from one place.
           </p>
           <div className="flex flex-wrap gap-2 pt-2">
-            {["Resume Vault", "One-Click Apply", "Status Tracking", "Skill Insights"].map((t) => (
+            {["ATS Mistake Check", "Single-Page Builder", "Instant Tracking", "Skill Gap Tips"].map((t) => (
               <span key={t} className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium backdrop-blur-sm">
                 <CheckCircle2 className="mr-1 inline h-3 w-3 text-[#22D3EE]" /> {t}
               </span>
@@ -416,7 +416,7 @@ export function CandidateRegisterPage() {
         <div className="mb-6 text-center">
           <AppLogo size={34} className="justify-center" />
           <h1 className="mt-4 font-display text-2xl font-bold">
-            {otpChallenge ? "Verify Your Email" : "Your Next Opportunity Starts Here."}
+            {otpChallenge ? "Verify Your Email" : "Turn Your Resume Into Offers."}
           </h1>
           <p className="mt-1 text-xs text-muted-foreground">
             {otpChallenge
