@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuthStore } from "@/stores/authStore";
 import { SplashScreen } from "@/components/SplashScreen";
 import { AppLayout } from "@/layouts/AppLayout";
+import { AdminLayout } from "@/layouts/AdminLayout";
 import { CandidateLayout } from "@/layouts/CandidateLayout";
 import { LandingPage } from "@/pages/LandingPage";
 
@@ -132,11 +133,11 @@ export function App() {
           <Route path="/settings" element={<SettingsPage />} />
         </Route>
 
-        {/* 2. Administrator Portal (strictly admin only) */}
+        {/* 2. Administrator Portal (strictly admin only — dedicated Command Center layout) */}
         <Route
           element={
             <RoleGuard allowed={["admin"]} redirectTo="/admin/login">
-              <AppLayout />
+              <AdminLayout />
             </RoleGuard>
           }
         >

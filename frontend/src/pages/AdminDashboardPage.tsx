@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
@@ -19,8 +20,6 @@ import { api, API_BASE_URL } from "@/api/client";
 import { useAuthStore } from "@/stores/authStore";
 import { CountUp } from "@/components/effects/MotionPrimitives";
 import { Badge, Button, Card } from "@/components/ui/primitives";
-
-const ADMIN_TABS = ["Command Overview", "Email Directory", "Users", "Organizations", "Processing Queue", "System Health", "Skill Taxonomy", "Audit Logs"];
 
 function LiveArchitectureMap({ health }: { health: any }) {
   const nodes = [
@@ -93,7 +92,12 @@ function LiveArchitectureMap({ health }: { health: any }) {
 export function AdminDashboardPage() {
   const qc = useQueryClient();
   const currentUser = useAuthStore((st) => st.user);
-  const [tab, setTab] = useState("Command Overview");
+  const [searchParams] = useSearchParams();
+  const urlTab = searchParams.get("tab") || "Command Overview";
+  const [tab, setTabState] = useState(urlTab);
+  useEffect(() => {
+    setTabState(urlTab);
+  }, [urlTab]);
   const [emailSource, setEmailSource] = useState("all");
   const [emailSearch, setEmailSearch] = useState("");
   const [skillSearch, setSkillSearch] = useState("");
@@ -136,22 +140,6 @@ export function AdminDashboardPage() {
           </div>
           <Badge variant="success">RBAC Enforced</Badge>
         </div>
-      </div>
-
-      <div className="flex gap-1.5 overflow-x-auto pb-1">
-        {ADMIN_TABS.map((t) => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`whitespace-nowrap rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
-              tab === t
-                ? "bg-gradient-to-r from-[#7657FF] to-[#22D3EE] text-white shadow-md"
-                : "bg-card border border-border/70 text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {t}
-          </button>
-        ))}
       </div>
 
       {tab === "Command Overview" && (
