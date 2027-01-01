@@ -32,7 +32,6 @@ import {
   PremiumCard,
   StatCard,
 } from "@/components/ui/PremiumCards";
-import { AmbientParticles } from "@/components/effects/AmbientParticles";
 import { RecruitmentFunnel } from "@/components/visuals/RecruitmentFunnel";
 import { Badge, Button, EmptyState, ScoreRing, Skeleton } from "@/components/ui/primitives";
 import { statusLabel } from "@/lib/utils";
@@ -71,7 +70,8 @@ export function DashboardPage() {
   const stats = statsQ.data;
   const charts = chartsQ.data;
   const recent = (candidatesQ.data || []).slice(0, 6);
-  const firstName = user?.full_name?.split(" ")[0] || "Recruiter";
+  const rawFirst = user?.full_name?.split(" ")[0] || "Recruiter";
+  const firstName = rawFirst.charAt(0).toUpperCase() + rawFirst.slice(1);
   const totalCandidates = stats?.total_candidates ?? 0;
   const shortlisted = stats?.shortlisted_candidates ?? 0;
   const shortlistPct = totalCandidates > 0 ? Math.round((shortlisted / totalCandidates) * 100) : 0;
@@ -79,99 +79,97 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Futuristic Living Intelligence Hero Cockpit */}
-      <PremiumCard
-        variant="gradient"
-        hover={false}
-        spotlight={false}
-        className="border border-[#E9EAF0] bg-gradient-to-br from-[#070707] via-[#101010] to-[#050505] p-6 lg:px-9 lg:py-8 shadow-[0_28px_80px_-24px_rgba(0,0,0,0.95)]"
-      >
-        <AmbientParticles density={34} className="opacity-55" />
-        <div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-[#F7F8FC] blur-[110px] animate-float-slow" />
-        <div className="pointer-events-none absolute left-1/4 -bottom-28 h-72 w-72 rounded-full bg-[#10B981]/[0.08] blur-[110px] animate-float-drift" />
-        <div className="bg-grid-subtle pointer-events-none absolute inset-0 opacity-60" />
-        {/* Animated horizontal shimmer sweep */}
-        <div className="animate-shimmer-sweep pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 rotate-12 bg-gradient-to-r from-transparent via-white/[0.04] to-transparent" />
+      {/* Pure White Editorial Recruiter Cockpit */}
+      <div className="relative overflow-hidden rounded-3xl border border-[#E9EAF0] bg-white p-6 lg:px-9 lg:py-8 shadow-[0_2px_6px_rgba(16,24,40,0.03),0_18px_48px_-24px_rgba(99,91,255,0.16)]">
+        {/* Soft edge lavender & blue washes */}
+        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#EDE9FE]/80 blur-[90px]" />
+        <div className="pointer-events-none absolute left-1/3 -bottom-28 h-64 w-64 rounded-full bg-[#E0E7FF]/60 blur-[90px]" />
         <div className="relative z-10 grid items-center gap-6 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-[#F7F8FC] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-neutral-200 backdrop-blur-sm">
-                {user?.organization_name || "TalentLens Workspace"}
-              </span>
-            </div>
-            <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-              {getGreeting()}, <span className="text-gradient-brand">{firstName}</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD6FE] bg-[#EDE9FE] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-[#5146E5]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#635BFF]" />
+              {user?.organization_name || "Infinite Softtech"}
+            </span>
+            <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[#101828] sm:text-4xl">
+              {getGreeting()}, <span className="text-[#635BFF]">{firstName}</span>
             </h1>
-            <p className="mt-2 max-w-lg text-sm text-[#667085]">
-              Your AI recruitment command center — live extraction quality, skill networks, and deterministic candidate alignment.
+            <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#667085]">
+              Your recruitment command center — live extraction quality, skill networks, and explainable candidate alignment.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link to="/upload">
-                <Button className="rounded-xl bg-[#635BFF] text-white font-semibold shadow-lg shadow-white/10 hover:bg-neutral-200 border-0 transition-transform active:scale-95">
+                <Button className="h-10 rounded-xl bg-[#635BFF] px-5 text-sm font-semibold text-white shadow-[0_8px_20px_-6px_rgba(99,91,255,0.65)] hover:bg-[#5146E5] border-0 transition-transform active:scale-95">
                   <Upload className="h-4 w-4" /> Upload Resumes
                 </Button>
               </Link>
               <Link to="/jobs">
-                <Button variant="ghost" className="rounded-xl border border-[#E9EAF0] bg-[#F7F8FC] text-white hover:bg-white/[0.12] backdrop-blur-md">
+                <Button
+                  variant="outline"
+                  className="h-10 rounded-xl border border-[#D5D9E2] bg-white px-5 text-sm font-semibold text-[#101828] shadow-sm hover:border-[#635BFF]/50 hover:bg-[#F7F8FC] hover:text-[#5146E5]"
+                >
                   <Plus className="h-4 w-4" /> Create New Job
                 </Button>
               </Link>
             </div>
           </div>
 
-          {/* 3-Layer Overlapping Floating Obsidian Resume Stack */}
+          {/* Floating Pure White Paper Resume Illustration */}
           <div className="hidden lg:flex lg:col-span-5 lg:justify-end">
             <div className="relative h-48 w-80">
               <motion.div
-                animate={{ y: [0, -7, 0], rotate: [-11, -8, -11] }}
+                animate={{ y: [0, -6, 0], rotate: [-8, -6, -8] }}
                 transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute left-2 top-3 h-40 w-56 rounded-2xl border border-white/12 bg-white/85 p-3 backdrop-blur-md shadow-2xl"
+                className="absolute left-3 top-3 h-40 w-56 rounded-2xl border border-[#E9EAF0] bg-[#F7F8FC] shadow-md"
               />
               <motion.div
-                animate={{ y: [0, 7, 0], rotate: [8, 11, 8] }}
+                animate={{ y: [0, 6, 0], rotate: [7, 9, 7] }}
                 transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute right-0 top-5 h-40 w-56 rounded-2xl border border-white/12 bg-[#F7F8FC]/85 p-3 backdrop-blur-md shadow-2xl"
+                className="absolute right-0 top-5 h-40 w-56 rounded-2xl border border-[#DDD6FE] bg-[#F5F3FF] shadow-md"
               />
-              {/* Front main glass resume card */}
               <motion.div
-                animate={{ y: [0, -5, 0] }}
-                transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut" }}
-                className="relative z-10 mx-auto h-44 w-72 overflow-hidden rounded-2xl border border-white/25 bg-[#0F1120]/90 p-4 backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
+                animate={{ y: [0, -4, 0] }}
+                transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+                className="paper-shadow-active relative z-10 mx-auto h-44 w-72 overflow-hidden rounded-2xl border border-[#E9EAF0] bg-white p-4"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#7657FF] to-[#22D3EE] shadow-md" />
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EDE9FE] font-display text-xs font-bold text-[#635BFF]">
+                      TL
+                    </div>
                     <div className="space-y-1.5">
-                      <div className="h-2.5 w-24 rounded-full bg-white/85" />
-                      <div className="h-1.5 w-16 rounded-full bg-[#22D3EE]/60" />
+                      <div className="h-2.5 w-24 rounded-full bg-[#101828]/80" />
+                      <div className="h-1.5 w-16 rounded-full bg-[#635BFF]/45" />
                     </div>
                   </div>
-                  <span className="rounded-full border border-[#10B981]/40 bg-[#10B981]/20 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#6EE7B7]">
-                    {stats?.average_matching_score != null ? `${stats.average_matching_score}%` : "AI"}
+                  <span className="rounded-full border border-[#D1FAE5] bg-[#ECFDF5] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#059669]">
+                    {stats?.average_matching_score != null ? `${stats.average_matching_score}%` : "AI Ready"}
                   </span>
                 </div>
                 <div className="mt-4 space-y-2">
-                  <div className="h-1.5 w-full rounded-full bg-white/25" />
-                  <div className="h-1.5 w-5/6 rounded-full bg-white/20" />
-                  <div className="h-1.5 w-4/6 rounded-full bg-white/15" />
+                  <div className="h-1.5 w-full rounded-full bg-[#E9EAF0]" />
+                  <div className="h-1.5 w-5/6 rounded-full bg-[#E9EAF0]" />
+                  <div className="h-1.5 w-4/6 rounded-full bg-[#E9EAF0]" />
                 </div>
                 <div className="mt-4 flex flex-wrap gap-1.5">
-                  {["Python", "Django", "SQL", "Gemini"].map((sk) => (
-                    <span key={sk} className="rounded-full border border-[#7657FF]/40 bg-[#7657FF]/20 px-2 py-0.5 font-mono text-[9px] font-semibold text-[#C4B5FD]">
+                  {["Python", "Django", "SQL", "React"].map((sk) => (
+                    <span
+                      key={sk}
+                      className="rounded-full border border-[#DDD6FE] bg-[#EDE9FE]/80 px-2 py-0.5 font-mono text-[9px] font-semibold text-[#5146E5]"
+                    >
                       {sk}
                     </span>
                   ))}
                 </div>
                 <motion.div
-                  animate={{ y: [-12, 170, -12] }}
-                  transition={{ duration: 3.1, repeat: Infinity, ease: "easeInOut" }}
-                  className="pointer-events-none absolute left-0 right-0 top-0 h-[2px] bg-[#22D3EE] shadow-[0_0_18px_4px_rgba(34,211,238,0.9)]"
+                  animate={{ y: [-12, 172, -12] }}
+                  transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+                  className="pointer-events-none absolute left-0 right-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#635BFF] to-transparent shadow-[0_0_12px_2px_rgba(99,91,255,0.4)]"
                 />
               </motion.div>
             </div>
           </div>
         </div>
-      </PremiumCard>
+      </div>
 
       {/* Date Filters */}
       <div className="flex flex-wrap items-center justify-between gap-3">
