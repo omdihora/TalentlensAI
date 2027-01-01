@@ -18,7 +18,7 @@ import { api } from "@/api/client";
 import { AtsOptimizerPanel } from "@/components/AtsOptimizerPanel";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { AnimatedProgressBar, PremiumCard, SkillBadge, StatCard } from "@/components/ui/PremiumCards";
-import { Badge, Button, Input } from "@/components/ui/primitives";
+import { Badge, Button, Input, ScoreRing } from "@/components/ui/primitives";
 import { statusLabel } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -89,67 +89,152 @@ export function CandidatePortalDashboard() {
         )}
       </PremiumCard>
 
-      {/* Live Resume ATS Score & Mistakes Summary */}
+      {/* Live Resume ATS Score & Health Summary */}
       {latestResume ? (
-        <PremiumCard className="p-6 space-y-4" hover={false}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 className="flex items-center gap-2 font-display text-base font-bold">
-                <AlertTriangle className="h-4 w-4 text-amber-400" />
-                Resume Health & Mistakes Found
-              </h3>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                Latest resume: <span className="font-medium text-foreground">{latestResume.original_filename}</span>
-              </p>
-            </div>
-            <Link to={`/candidate/profile?resume_id=${latestResume.id}`}>
-              <Button size="sm" className="gap-1.5 rounded-xl bg-[#635BFF] text-white hover:bg-[#5146E5]">
-                <Gauge className="h-3.5 w-3.5" /> See All Mistakes & Fix Resume
-              </Button>
-            </Link>
-          </div>
-
-          {auditQ.isLoading ? (
-            <p className="text-xs text-muted-foreground">Analyzing your resume for ATS mistakes...</p>
-          ) : audit ? (
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-4">
-                <div className="rounded-xl border border-[#E9EAF0] bg-[#F7F8FC] px-4 py-2.5">
-                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground">ATS Score</div>
-                  <div className="font-mono text-xl font-bold text-foreground">
-                    {audit.overall_score}<span className="text-xs text-muted-foreground">/100</span>
-                  </div>
-                </div>
-                <div className="rounded-xl border border-[#E9EAF0] bg-[#F7F8FC] px-4 py-2.5">
-                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Grade</div>
-                  <div className="font-mono text-xl font-bold text-[#22D3EE]">{audit.grade}</div>
-                </div>
-                <div className="rounded-xl border border-rose-500/25 bg-rose-500/10 px-4 py-2.5">
-                  <div className="text-[10px] uppercase tracking-wider text-rose-300">Mistakes Found</div>
-                  <div className="font-mono text-xl font-bold text-rose-400">{audit.mistakes?.length ?? 0}</div>
-                </div>
+        <PremiumCard className="overflow-hidden border border-[#E9EAF0] bg-white p-0" hover={false}>
+          <div
+            className={`h-1 w-full ${
+              (audit?.mistakes?.length ?? 0) === 0 && (audit?.overall_score ?? 0) >= 85
+                ? "bg-gradient-to-r from-[#10B981] via-[#34D399] to-[#635BFF]"
+                : "bg-gradient-to-r from-[#635BFF] via-[#8B5CF6] to-[#F59E0B]"
+            }`}
+          />
+          <div className="p-6">
+            {auditQ.isLoading ? (
+              <div className="flex items-center gap-3 py-4 text-sm text-[#667085]">
+                <div className="h-5 w-5 animate-spin rounded-full border-2 border-[#635BFF] border-t-transparent" />
+                Analyzing your resume for ATS readiness & mistakes...
               </div>
-
-              {(audit.mistakes || []).length > 0 ? (
-                <div className="space-y-2.5">
-                  {(audit.mistakes || []).slice(0, 3).map((m: any, idx: number) => (
-                    <div key={idx} className="rounded-xl border border-[#E9EAF0] bg-[#F7F8FC] p-3.5 space-y-1">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-foreground">{m.title}</span>
-                        <span className="rounded-md bg-rose-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-400">
-                          -{m.score_impact || 2} pts · {m.severity}
-                        </span>
+            ) : audit ? (
+              (() => {
+                const mistakeCount = audit.mistakes?.length ?? 0;
+                const isExcellent = mistakeCount === 0 && audit.overall_score >= 85;
+                return (
+                  <div className="space-y-5">
+                    <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                      {/* Left: Score Ring + Status */}
+                      <div className="flex items-center gap-5">
+                        <div className="relative shrink-0">
+                          <ScoreRing score={audit.overall_score} size={86} strokeWidth={7} />
+                        </div>
+                        <div className="space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            {isExcellent ? (
+                              <span className="inline-flex items-center gap-1 rounded-full border border-[#D1FAE5] bg-[#ECFDF5] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#059669]">
+                                <CheckCircle2 className="h-3 w-3" /> ATS Ready · Grade {audit.grade}
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#B45309]">
+                                <AlertTriangle className="h-3 w-3" /> Grade {audit.grade} · Needs Attention
+                              </span>
+                            )}
+                            <span
+                              className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold ${
+                                mistakeCount === 0
+                                  ? "bg-[#ECFDF5] text-[#059669]"
+                                  : "bg-rose-50 text-rose-600 border border-rose-200"
+                              }`}
+                            >
+                              {mistakeCount === 0 ? "0 Mistakes" : `${mistakeCount} Mistake${mistakeCount === 1 ? "" : "s"}`}
+                            </span>
+                          </div>
+                          <h3 className="font-display text-lg font-bold text-[#101828]">
+                            {isExcellent
+                              ? "Your resume is in top shape!"
+                              : "Resume Health & Improvement Areas"}
+                          </h3>
+                          <p className="flex items-center gap-1.5 text-xs text-[#667085]">
+                            <FileText className="h-3.5 w-3.5 text-[#635BFF]" />
+                            <span className="font-medium text-[#344054]">{latestResume.original_filename}</span>
+                            <span>·</span>
+                            <span>
+                              {isExcellent
+                                ? "Zero major ATS issues detected."
+                                : "Review the fixes below to boost your score."}
+                            </span>
+                          </p>
+                        </div>
                       </div>
-                      <p className="text-xs text-muted-foreground">{m.issue}</p>
-                      <p className="text-xs text-emerald-400"><strong>Fix:</strong> {m.fix}</p>
+
+                      {/* Right: Action */}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link to={`/candidate/profile?resume_id=${latestResume.id}`}>
+                          <Button
+                            size="sm"
+                            className="h-10 gap-2 rounded-xl bg-[#635BFF] px-5 text-xs font-semibold text-white shadow-[0_8px_20px_-8px_rgba(99,91,255,0.65)] hover:bg-[#5146E5]"
+                          >
+                            <Gauge className="h-4 w-4" />
+                            {mistakeCount === 0 ? "Open Full Report & PDF" : "See All Mistakes & Fix Resume"}
+                          </Button>
+                        </Link>
+                      </div>
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-xs text-emerald-400">Great job — zero major ATS mistakes detected!</p>
-              )}
-            </div>
-          ) : null}
+
+                    {/* Balanced 4-Column Category Mini-Meters */}
+                    {(audit.category_scores || []).length > 0 && (
+                      <div className="grid gap-3 border-t border-[#E9EAF0] pt-4 sm:grid-cols-2 lg:grid-cols-4">
+                        {(audit.category_scores || []).slice(0, 8).map((cat: any) => {
+                          const pct = Math.round((cat.score / Math.max(1, cat.max_score)) * 100);
+                          return (
+                            <div
+                              key={cat.key}
+                              className="rounded-xl border border-[#E9EAF0] bg-[#F7F8FC] p-3"
+                            >
+                              <div className="flex items-center justify-between text-[11px]">
+                                <span className="font-medium text-[#475467]">{cat.label}</span>
+                                <span
+                                  className={`font-mono font-bold ${
+                                    pct >= 80
+                                      ? "text-[#059669]"
+                                      : pct >= 55
+                                      ? "text-[#D97706]"
+                                      : "text-rose-600"
+                                  }`}
+                                >
+                                  {cat.score}/{cat.max_score}
+                                </span>
+                              </div>
+                              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white">
+                                <div
+                                  className="h-full rounded-full transition-all duration-500"
+                                  style={{
+                                    width: `${pct}%`,
+                                    backgroundColor:
+                                      pct >= 80 ? "#10B981" : pct >= 55 ? "#F59E0B" : "#EF4444",
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Top Mistakes List (only when mistakes actually exist) */}
+                    {mistakeCount > 0 && (
+                      <div className="space-y-2.5 border-t border-[#E9EAF0] pt-4">
+                        {(audit.mistakes || []).slice(0, 3).map((m: any, idx: number) => (
+                          <div
+                            key={idx}
+                            className="rounded-xl border border-[#E9EAF0] border-l-4 border-l-amber-400 bg-[#F7F8FC] p-3.5 space-y-1"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-[#101828]">{m.title}</span>
+                              <span className="rounded-md bg-rose-50 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-600 border border-rose-200">
+                                -{m.score_impact || 2} pts · {m.severity}
+                              </span>
+                            </div>
+                            <p className="text-xs text-[#667085]">{m.issue}</p>
+                            <p className="text-xs text-[#059669]"><strong>Fix:</strong> {m.fix}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()
+            ) : null}
+          </div>
         </PremiumCard>
       ) : (
         <PremiumCard className="flex flex-wrap items-center justify-between gap-3 p-6" hover={false}>
