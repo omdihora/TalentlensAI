@@ -181,15 +181,15 @@ export function EmailComposerModal({
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#101828]/35 p-4 backdrop-blur-sm">
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
-            className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#0C0C10] text-foreground shadow-2xl"
+            className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#E9EAF0] bg-white text-foreground shadow-2xl"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+            <div className="flex items-center justify-between border-b border-[#E9EAF0] px-5 py-4">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10">
                   <Mail className="h-4 w-4 text-white" />
@@ -203,7 +203,7 @@ export function EmailComposerModal({
               </div>
               <button
                 onClick={onClose}
-                className="rounded-lg p-1.5 text-muted-foreground hover:bg-white/10 hover:text-white"
+                className="rounded-lg p-1.5 text-muted-foreground hover:bg-[#F7F8FC] hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -221,8 +221,8 @@ export function EmailComposerModal({
                     className={cn(
                       "rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-all",
                       activeTpl === t.id
-                        ? "border-white bg-white text-black"
-                        : "border-white/10 bg-white/[0.03] text-muted-foreground hover:text-foreground"
+                        ? "border-white bg-[#635BFF] text-white"
+                        : "border-[#E9EAF0] bg-[#F7F8FC] text-muted-foreground hover:text-foreground"
                     )}
                   >
                     {t.label}
@@ -236,7 +236,7 @@ export function EmailComposerModal({
                   Recipients ({recipients.length})
                 </label>
                 {recipients.length > 0 && (
-                  <div className="flex max-h-24 flex-wrap gap-1.5 overflow-y-auto rounded-xl border border-white/10 bg-white/[0.02] p-2">
+                  <div className="flex max-h-24 flex-wrap gap-1.5 overflow-y-auto rounded-xl border border-[#E9EAF0] bg-[#F7F8FC] p-2">
                     {recipients.map((r) => (
                       <span
                         key={r.email}
@@ -295,7 +295,7 @@ export function EmailComposerModal({
                         key={tok}
                         type="button"
                         onClick={() => insertPlaceholder(tok)}
-                        className="rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-indigo-300 hover:bg-white/10"
+                        className="rounded-md border border-[#E9EAF0] bg-[#F7F8FC] px-1.5 py-0.5 font-mono text-[10px] text-indigo-300 hover:bg-[#F7F8FC]"
                       >
                         {tok}
                       </button>
@@ -303,7 +303,7 @@ export function EmailComposerModal({
                     <button
                       type="button"
                       onClick={() => setPreview((v) => !v)}
-                      className="ml-1 inline-flex items-center gap-1 rounded-md border border-white/15 px-2 py-0.5 text-[10px] font-medium text-foreground hover:bg-white/10"
+                      className="ml-1 inline-flex items-center gap-1 rounded-md border border-[#E9EAF0] px-2 py-0.5 text-[10px] font-medium text-foreground hover:bg-[#F7F8FC]"
                     >
                       <Eye className="h-3 w-3" /> {preview ? "Edit" : "Preview"}
                     </button>
@@ -311,7 +311,7 @@ export function EmailComposerModal({
                 </div>
 
                 {preview ? (
-                  <div className="min-h-[200px] whitespace-pre-wrap rounded-xl border border-white/10 bg-white p-4 text-xs leading-relaxed text-[#111827]">
+                  <div className="min-h-[200px] whitespace-pre-wrap rounded-xl border border-[#E9EAF0] bg-white p-4 text-xs leading-relaxed text-[#111827]">
                     <p className="mb-2 border-b border-zinc-200 pb-2 font-bold">
                       {renderPreview(subject)}
                     </p>
@@ -329,7 +329,7 @@ export function EmailComposerModal({
             </div>
 
             {/* Footer */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-5 py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E9EAF0] px-5 py-3.5">
               <span className="text-[11px] text-muted-foreground">
                 {sentTotal > 0 ? (
                   <span className="font-semibold text-emerald-400">
@@ -347,7 +347,7 @@ export function EmailComposerModal({
                   size="sm"
                   onClick={sendEmails}
                   disabled={sending}
-                  className="gap-1.5 bg-white text-black hover:bg-zinc-200"
+                  className="gap-1.5 bg-[#635BFF] text-white hover:bg-[#5146E5]"
                 >
                   <Send className="h-3.5 w-3.5" />
                   {sending

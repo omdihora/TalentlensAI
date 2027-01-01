@@ -11,7 +11,7 @@ export const Button = React.forwardRef<
 >(({ className, variant = "primary", size = "md", ...props }, ref) => {
   const variants = {
     primary:
-      "bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm shadow-indigo-500/20 dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:text-slate-950",
+      "bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm shadow-indigo-500/20",
     secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
     outline: "border border-border bg-background hover:bg-accent hover:text-accent-foreground",
     ghost: "hover:bg-accent hover:text-accent-foreground",
@@ -66,11 +66,11 @@ export function Badge({
   children: React.ReactNode;
 }) {
   const styles = {
-    default: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/20",
-    success: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
-    warning: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20",
-    danger: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20",
-    info: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/20",
+    default: "bg-indigo-500/10 text-indigo-700 border-indigo-500/20",
+    success: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20",
+    warning: "bg-amber-500/10 text-amber-700 border-amber-500/20",
+    danger: "bg-rose-500/10 text-rose-700 border-rose-500/20",
+    info: "bg-sky-500/10 text-sky-700 border-sky-500/20",
     muted: "bg-muted text-muted-foreground border-border",
   };
   return (
@@ -181,7 +181,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted/30 px-6 py-12 text-center">
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600">
         {icon}
       </div>
       <h3 className="text-base font-semibold">{title}</h3>

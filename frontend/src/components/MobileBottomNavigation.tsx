@@ -25,7 +25,7 @@ export function MobileBottomNavigation() {
             cn(
               "flex min-h-[44px] min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 text-[10px] font-semibold transition-all",
               isActive
-                ? "bg-[#635BFF]/15 text-[#635BFF] dark:text-[#8B83FF]"
+                ? "bg-[#635BFF]/15 text-[#635BFF]#8B83FF]"
                 : "text-muted-foreground hover:text-foreground"
             )
           }

@@ -186,7 +186,7 @@ export function InterviewCopilotCard({
                 "Question list",
               )
             }
-            className="rounded-xl bg-foreground text-background dark:bg-white dark:text-black"
+            className="rounded-xl bg-foreground text-background"
           >
             <ClipboardCopy className="h-3.5 w-3.5" /> Copy All Questions
           </Button>
@@ -239,7 +239,7 @@ export function InterviewCopilotCard({
                             ? "border-[#F59E0B] bg-[#F59E0B] text-white"
                             : "border-border/70 text-muted-foreground hover:border-[#F59E0B]/50 hover:text-[#F59E0B]"
                           : active
-                            ? "border-foreground bg-foreground text-background dark:bg-white dark:text-black"
+                            ? "border-foreground bg-foreground text-background"
                             : "border-border/70 text-muted-foreground hover:border-foreground/40 hover:text-foreground";
                     return (
                       <button
@@ -277,7 +277,7 @@ export function InterviewCopilotCard({
               onClick={() => setEmailMode("invite")}
               className={`rounded-lg px-3 py-1 text-[11px] font-semibold transition-all ${
                 emailMode === "invite"
-                  ? "bg-foreground text-background dark:bg-white dark:text-black"
+                  ? "bg-foreground text-background"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -287,7 +287,7 @@ export function InterviewCopilotCard({
               onClick={() => setEmailMode("followup")}
               className={`rounded-lg px-3 py-1 text-[11px] font-semibold transition-all ${
                 emailMode === "followup"
-                  ? "bg-foreground text-background dark:bg-white dark:text-black"
+                  ? "bg-foreground text-background"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -305,7 +305,7 @@ export function InterviewCopilotCard({
           <Button
             size="sm"
             onClick={() => copyText(outreachEmail, "Outreach email")}
-            className="rounded-xl bg-foreground text-background dark:bg-white dark:text-black"
+            className="rounded-xl bg-foreground text-background"
           >
             <ClipboardCopy className="h-3.5 w-3.5" /> Copy Email Draft
           </Button>

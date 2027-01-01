@@ -1,552 +1,280 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import Lenis from "lenis";
-import { motion, useScroll, useSpring } from "framer-motion";
-import {
-  ArrowRight,
-  CheckCircle2,
-  Cpu,
-  FileJson,
-  Layers,
-  ShieldCheck,
-  Target,
-  Upload,
-} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowRight, Menu, ShieldCheck, X } from "lucide-react";
 import { AppLogo } from "@/components/AppLogo";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { ResumeFanCarousel } from "@/components/landing/ResumeFanCarousel";
 import {
-  AuroraBackground,
-  CountUp,
-  MagneticButton,
-  RotatingText,
-  SplitBlurText,
-  SpotlightCard,
-} from "@/components/effects/MotionPrimitives";
-import { AmbientParticles } from "@/components/effects/AmbientParticles";
-import { ScoreRing } from "@/components/ui/primitives";
-import {
-  AnimatedOpticsVisual,
-  CollaborationVisual,
-  DashboardShowcaseFrame,
-  TechMarquee,
-} from "@/components/visuals/VisualShowcase";
-import { useThemeStore } from "@/stores/authStore";
+  BentoGridSection,
+  InteractiveProductShowcase,
+  StorytellingSection,
+} from "@/components/landing/StorytellingAndBento";
 
-const ResumeScanner3D = lazy(() =>
-  import("@/components/three/ResumeScanner3D").then((m) => ({ default: m.ResumeScanner3D }))
-);
-
-const STAGES = [
-  {
-    num: "01",
-    title: "Upload",
-    desc: "Drag and drop individual or bulk PDF resumes into private encrypted storage with SHA-256 duplicate protection.",
-  },
-  {
-    num: "02",
-    title: "Extract",
-    desc: "Layout-aware PyMuPDF, pdfplumber, and OpenCV + Tesseract OCR convert raw PDFs into structured JSON profiles.",
-  },
-  {
-    num: "03",
-    title: "Match",
-    desc: "Skill nodes link deterministically to job requirements with alias normalization, negation checks, and evidence quotes.",
-  },
-  {
-    num: "04",
-    title: "Review",
-    desc: "Inspect transparent score breakdowns, interview questions, and side-by-side comparisons—humans always decide.",
-  },
+const NAV_LINKS = [
+  { label: "Home", href: "#home" },
+  { label: "Features", href: "#features" },
+  { label: "How It Works", href: "#how-it-works" },
+  { label: "Solutions", href: "#solutions" },
+  { label: "About", href: "#about" },
 ];
 
 export function LandingPage() {
-  const { theme } = useThemeStore();
   const [scrolled, setScrolled] = useState(false);
-  const [activeStage, setActiveStage] = useState(0);
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const lenis = new Lenis({ duration: 1.1, smoothWheel: true });
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    };
-    rafId = requestAnimationFrame(raf);
-
-    const onScroll = () => setScrolled(window.scrollY > 36);
+    const onScroll = () => setScrolled(window.scrollY > 28);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", onScroll);
-      lenis.destroy();
-    };
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-background text-foreground">
-      {/* Continuous Scroll Progress Indicator */}
-      <motion.div
-        style={{ scaleX }}
-        className="fixed top-0 left-0 right-0 z-[60] h-[3px] origin-left bg-gradient-to-r from-[#6366F1] via-[#A78BFA] to-[#22D3EE]"
-      />
-      {/* Floating Glass Navbar */}
-      <div className="fixed top-4 left-0 right-0 z-40 flex justify-center px-4">
-        <motion.header
-          animate={{
-            paddingLeft: scrolled ? 16 : 22,
-            paddingRight: scrolled ? 16 : 22,
-            scale: scrolled ? 0.97 : 1,
-          }}
-          transition={{ type: "spring", stiffness: 260, damping: 26 }}
-          className="glass-nav flex h-14 w-full max-w-6xl items-center justify-between rounded-2xl"
+    <div id="home" className="min-h-screen bg-white text-[#101828] overflow-x-clip">
+      {/* Premium White Navigation Bar — morphs into floating glass bar on scroll */}
+      <div className="fixed inset-x-0 top-0 z-50 transition-all duration-300">
+        <div
+          className={`mx-auto transition-all duration-300 ${
+            scrolled
+              ? "mt-3 max-w-[1200px] px-3 sm:px-4"
+              : "max-w-[1440px] px-0"
+          }`}
         >
-          <a href="#home">
-            <AppLogo size={32} />
-          </a>
+          <header
+            className={`flex h-16 items-center justify-between transition-all duration-300 ${
+              scrolled
+                ? "rounded-2xl border border-[#E9EAF0] bg-white/88 px-5 shadow-[0_10px_34px_-14px_rgba(16,24,40,0.14)] backdrop-blur-xl"
+                : "border-b border-[#E9EAF0]/80 bg-white/95 px-5 sm:px-8 backdrop-blur-md"
+            }`}
+          >
+            {/* Left: Logo */}
+            <Link to="/" className="flex items-center gap-2.5 shrink-0">
+              <AppLogo size={30} animateOnMount={false} />
+            </Link>
 
-          <nav className="hidden items-center gap-6 text-[13px] font-medium text-muted-foreground md:flex">
-            {[
-              ["Home", "#home"],
-              ["Features", "#features"],
-              ["How It Works", "#how-it-works"],
-              ["Technology", "#technology"],
-              ["About", "#about"],
-            ].map(([label, href]) => (
-              <a
-                key={label}
-                href={href}
-                className="transition-colors hover:text-[#7657FF] dark:hover:text-[#967BFF]"
+            {/* Center: Navigation Links */}
+            <nav className="hidden items-center gap-7 lg:flex">
+              {NAV_LINKS.map((item) => (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  className="group relative py-1 text-sm font-medium text-[#475467] transition-colors hover:text-[#101828]"
+                >
+                  {item.label}
+                  <span className="absolute inset-x-0 -bottom-0.5 h-[2px] origin-left scale-x-0 rounded-full bg-[#635BFF] transition-transform duration-200 group-hover:scale-x-100" />
+                </a>
+              ))}
+            </nav>
+
+            {/* Right: Portal Links + Get Started */}
+            <div className="hidden items-center gap-3 md:flex">
+              <Link
+                to="/candidate/login"
+                className="rounded-lg px-3 py-2 text-xs font-semibold text-[#475467] transition-colors hover:bg-[#F7F8FC] hover:text-[#101828]"
               >
-                {label}
-              </a>
-            ))}
-          </nav>
+                Candidate Login
+              </Link>
+              <Link
+                to="/recruiter/login"
+                className="rounded-lg px-3 py-2 text-xs font-semibold text-[#475467] transition-colors hover:bg-[#F7F8FC] hover:text-[#101828]"
+              >
+                Recruiter Login
+              </Link>
+              <Link
+                to="/candidate/register"
+                className="group inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#635BFF] px-4 text-xs font-semibold text-white shadow-[0_6px_20px_-6px_rgba(99,91,255,0.65)] transition-all hover:bg-[#5146E5] active:scale-[0.98]"
+              >
+                Get Started
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </div>
 
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <Link
-              to="/candidate/login"
-              className="hidden rounded-xl px-3 py-2 text-xs font-semibold text-[#0891B2] dark:text-[#22D3EE] transition-colors hover:bg-[#22D3EE]/10 sm:inline-flex"
+            {/* Mobile menu toggle */}
+            <button
+              type="button"
+              aria-label="Toggle navigation menu"
+              onClick={() => setMobileOpen((v) => !v)}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E9EAF0] text-[#101828] md:hidden"
             >
-              Candidate Login
-            </Link>
-            <Link
-              to="/recruiter/login"
-              className="hidden rounded-xl px-3 py-2 text-xs font-semibold text-foreground/85 transition-colors hover:text-foreground sm:inline-flex"
+              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+          </header>
+        </div>
+
+        {/* Mobile Dropdown Drawer */}
+        <AnimatePresence>
+          {mobileOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              className="mx-3 mt-2 rounded-2xl border border-[#E9EAF0] bg-white p-4 shadow-xl md:hidden"
             >
-              Recruiter Login
-            </Link>
-            <Link
-              to="/recruiter/register"
-              className="rounded-xl bg-[#7657FF] px-4 py-2 text-xs font-semibold text-white shadow-md shadow-[#7657FF]/25 transition-all hover:bg-[#6645F5] dark:bg-[#967BFF] dark:text-[#08090E]"
-            >
-              Get Started
-            </Link>
-          </div>
-        </motion.header>
+              <div className="flex flex-col gap-1">
+                {NAV_LINKS.map((item) => (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#475467] hover:bg-[#F7F8FC] hover:text-[#101828]"
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </div>
+              <div className="mt-3 grid gap-2 border-t border-[#E9EAF0] pt-3">
+                <Link
+                  to="/candidate/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-xl border border-[#E9EAF0] px-4 py-2.5 text-center text-sm font-semibold text-[#101828]"
+                >
+                  Candidate Login
+                </Link>
+                <Link
+                  to="/recruiter/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-xl border border-[#E9EAF0] px-4 py-2.5 text-center text-sm font-semibold text-[#101828]"
+                >
+                  Recruiter Login
+                </Link>
+                <Link
+                  to="/candidate/register"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-xl bg-[#635BFF] px-4 py-2.5 text-center text-sm font-semibold text-white"
+                >
+                  Get Started →
+                </Link>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      {/* HERO */}
-      <section id="home" className="relative overflow-hidden pt-28 pb-16 lg:pt-36 lg:pb-24">
-        <AuroraBackground />
-        <AmbientParticles density={42} className="opacity-70" />
-        <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
-          <div className="lg:col-span-6">
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#7657FF]/25 bg-[#7657FF]/10 px-3.5 py-1.5 text-xs font-semibold text-[#7657FF] dark:text-[#967BFF]"
+      {/* Centered Editorial Hero Section */}
+      <section className="relative overflow-hidden bg-white pt-28 pb-10 sm:pt-36">
+        {/* Ultra-soft lavender radial glows near edges only */}
+        <div className="pointer-events-none absolute -top-24 -left-24 h-[420px] w-[420px] rounded-full bg-[#EDE9FE]/60 blur-[110px]" />
+        <div className="pointer-events-none absolute top-16 -right-24 h-[380px] w-[380px] rounded-full bg-[#E0E7FF]/55 blur-[110px]" />
+
+        <div className="relative z-10 mx-auto max-w-[960px] px-4 text-center sm:px-6">
+          {/* Announcement Pill */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45 }}
+            className="inline-flex items-center gap-2 rounded-full border border-[#E9EAF0] bg-[#F7F8FC] px-4 py-1.5 text-xs font-semibold text-[#475467] shadow-sm"
+          >
+            <span className="h-2 w-2 rounded-full bg-[#635BFF]" />
+            Introducing Intelligent Resume Screening
+          </motion.div>
+
+          {/* Editorial Headline */}
+          <motion.h1
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-7 font-display font-extrabold tracking-[-0.035em] text-[#101828]"
+            style={{ fontSize: "clamp(2.8rem, 7vw, 5.75rem)", lineHeight: 1.03 }}
+          >
+            Hiring made
+            <br />
+            <span className="text-[#635BFF]">beautifully simple.</span>
+          </motion.h1>
+
+          {/* Supporting Copy */}
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.18 }}
+            className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#667085] sm:text-lg"
+          >
+            From inbox to shortlist, TalentLens AI brings resumes, candidate insights and
+            recruitment workflows into one intelligent workspace.
+          </motion.p>
+
+          {/* Two Centered Action Buttons */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.28 }}
+            className="mt-9 flex flex-wrap items-center justify-center gap-3.5"
+          >
+            <Link
+              to="/recruiter/login"
+              className="group inline-flex h-12 items-center gap-2 rounded-xl bg-[#635BFF] px-7 text-sm font-semibold text-white shadow-[0_12px_30px_-8px_rgba(99,91,255,0.6)] transition-all hover:-translate-y-0.5 hover:bg-[#5146E5] active:scale-[0.98]"
             >
-              <Layers className="h-3.5 w-3.5" />
-              AI-Powered Recruitment Intelligence
-            </motion.div>
+              Start Screening
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+            <a
+              href="#features"
+              className="inline-flex h-12 items-center gap-2 rounded-xl border border-[#E9EAF0] bg-white px-7 text-sm font-semibold text-[#101828] shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#635BFF]/40 hover:bg-[#F7F8FC] active:scale-[0.98]"
+            >
+              Explore Interactive Demo
+            </a>
+          </motion.div>
+        </div>
 
-            <h1 className="font-display text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[62px]">
-              <SplitBlurText text="Discover Talent" />
-              <br />
-              <SplitBlurText text="Beyond The Resume." delayOffset={0.18} gradient />
-            </h1>
+        {/* Signature 5-Resume Curved Fan Carousel */}
+        <ResumeFanCarousel />
+      </section>
 
-            <div className="mt-5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground sm:text-base">
-              <span>Built for</span>
-              <RotatingText
-                items={[
-                  "Intelligent Resume Screening",
-                  "Semantic Skill Matching",
-                  "Explainable Candidate Insights",
-                  "Smarter Recruitment Decisions",
-                ]}
-              />
-            </div>
+      {/* Interactive Product Showcase */}
+      <InteractiveProductShowcase />
 
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Turn hundreds of resumes into meaningful insights with intelligent parsing,
-              contextual skill matching and transparent candidate analysis.
+      {/* Scroll-Driven Storytelling */}
+      <StorytellingSection />
+
+      {/* 8-Card Pastel Bento Grid */}
+      <BentoGridSection />
+
+      {/* About / Trust CTA Banner */}
+      <section id="about" className="mx-auto max-w-[1200px] px-4 pb-20 sm:px-6">
+        <div className="relative overflow-hidden rounded-[32px] border border-[#E9EAF0] bg-[#F7F8FC] px-6 py-16 text-center sm:px-12">
+          <div className="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-[#EDE9FE] blur-[90px]" />
+          <div className="relative z-10 mx-auto max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#E9EAF0] px-3 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#635BFF]">
+              <ShieldCheck className="h-3.5 w-3.5" /> Built for Human-in-the-Loop Hiring
+            </span>
+            <h2 className="mt-5 font-display text-3xl font-bold tracking-tight text-[#101828] sm:text-4xl">
+              Ready to modernize your hiring workflow?
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-[#667085] sm:text-base">
+              Keep full control over every hiring decision while eliminating hours of repetitive
+              PDF reading, email sorting, and spreadsheet entry.
             </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link to="/register">
-                <MagneticButton className="bg-[#7657FF] text-white shadow-lg shadow-[#7657FF]/30 hover:bg-[#6544F5] dark:bg-[#967BFF] dark:text-[#08090E]">
-                  Start Screening
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </MagneticButton>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/candidate/register"
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#635BFF] px-6 text-sm font-semibold text-white shadow-sm hover:bg-[#5146E5]"
+              >
+                Create Candidate Account <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link to="/login">
-                <MagneticButton className="glass-surface text-foreground hover:border-[#7657FF]/40">
-                  Explore Live Demo
-                </MagneticButton>
-              </Link>
-            </div>
-
-            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#10B981]" /> 144+ Normalized Skills
-              </span>
-              <span className="flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#22D3EE]" /> PII-Redacted Matching
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Cpu className="h-3.5 w-3.5 text-[#7657FF]" /> Deterministic Scoring
-              </span>
-            </div>
-          </div>
-
-          <div className="lg:col-span-6">
-            <Suspense
-              fallback={
-                <div className="flex h-[420px] items-center justify-center rounded-3xl border border-border/60 bg-card/40 text-xs text-muted-foreground">
-                  Initializing 3D Resume Scanner...
-                </div>
-              }
-            >
-              <ResumeScanner3D dark={theme === "dark"} />
-            </Suspense>
-          </div>
-        </div>
-      </section>
-
-      {/* Infinite Animated Skill Marquee */}
-      <TechMarquee />
-
-      {/* Interactive Glass Product Showcase */}
-      <section className="relative py-20 px-4 sm:px-6">
-        <div className="mx-auto max-w-3xl text-center mb-12">
-          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#7657FF] dark:text-[#22D3EE]">
-            Product Showcase
-          </span>
-          <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-            Every insight, illuminated in one workspace
-          </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Real-time candidate scoring, explainable evidence rings, and live screening telemetry.
-          </p>
-        </div>
-        <DashboardShowcaseFrame />
-      </section>
-
-      {/* Scroll-Driven How It Works */}
-      <section id="how-it-works" className="relative py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#7657FF] dark:text-[#22D3EE]">
-              Workflow
-            </span>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-              From raw PDF to explainable insight
-            </h2>
-          </div>
-
-          <div className="mt-14 grid gap-10 lg:grid-cols-12 items-start">
-            <div className="space-y-4 lg:col-span-6">
-              {STAGES.map((st, idx) => (
-                <motion.div
-                  key={st.num}
-                  onMouseEnter={() => setActiveStage(idx)}
-                  onClick={() => setActiveStage(idx)}
-                  onViewportEnter={() => setActiveStage(idx)}
-                  viewport={{ amount: 0.6 }}
-                  className={`cursor-pointer rounded-3xl border p-6 transition-all duration-300 ${
-                    activeStage === idx
-                      ? "glass-surface border-[#7657FF]/50 shadow-lg shadow-[#7657FF]/10"
-                      : "border-border/50 bg-card/40 opacity-75 hover:opacity-100"
-                  }`}
-                >
-                  <div className="flex items-start gap-4">
-                    <span className="font-mono text-2xl font-bold text-gradient-brand">{st.num}</span>
-                    <div>
-                      <h3 className="font-display text-lg font-bold">{st.title}</h3>
-                      <p className="mt-1 text-sm text-muted-foreground">{st.desc}</p>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-
-            {/* Sticky Interactive Stage Visualizer */}
-            <div className="lg:sticky lg:top-28 lg:col-span-6">
-              <div className="glass-surface relative overflow-hidden rounded-3xl p-8 min-h-[340px] flex flex-col justify-center">
-                <div className="absolute right-4 top-4 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                  Stage 0{activeStage + 1} / 04
-                </div>
-                {activeStage === 0 && (
-                  <motion.div key="s0" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="text-center">
-                    <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-3xl border border-dashed border-[#7657FF] bg-[#7657FF]/10 text-[#7657FF]">
-                      <Upload className="h-10 w-10 animate-bounce" />
-                    </div>
-                    <p className="mt-5 font-display text-lg font-bold">Drop PDF Batch</p>
-                    <p className="mt-1 text-xs text-muted-foreground">Up to 50 files · SHA-256 deduplicated · Private storage</p>
-                  </motion.div>
-                )}
-                {activeStage === 1 && (
-                  <motion.div key="s1" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
-                    <div className="flex items-center gap-2 font-mono text-xs text-[#22D3EE]">
-                      <FileJson className="h-4 w-4" /> structured_profile.json
-                    </div>
-                    <pre className="rounded-2xl bg-[#0B0D14] p-4 font-mono text-[11px] leading-relaxed text-[#E2E8F0] overflow-x-auto">
-{`{
-  "skills": ["Python", "Django", "PostgreSQL", "PyTorch"],
-  "experience_years": 3.5,
-  "overlapping_merged": true,
-  "extraction_quality": 94.2
-}`}
-                    </pre>
-                  </motion.div>
-                )}
-                {activeStage === 2 && (
-                  <motion.div key="s2" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-                    <p className="font-display text-sm font-bold text-center">Semantic & Exact Skill Linking</p>
-                    <div className="grid grid-cols-2 gap-3 text-xs">
-                      {[
-                        ["Python", "Required ✓"],
-                        ["DRF → Django REST", "Normalized ✓"],
-                        ["PostgreSQL", "Required ✓"],
-                        ["AWS", "Missing — Review"],
-                      ].map(([l, r], i) => (
-                        <div key={l} className="rounded-xl border border-border/70 bg-background/60 p-3 flex justify-between items-center">
-                          <span className="font-medium">{l}</span>
-                          <span className={`font-mono text-[10px] ${i === 3 ? "text-amber-500" : "text-[#10B981]"}`}>{r}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-                {activeStage === 3 && (
-                  <motion.div key="s3" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center text-center">
-                    <ScoreRing score={88} size={112} strokeWidth={8} />
-                    <p className="mt-4 font-display text-lg font-bold">High Documented Alignment</p>
-                    <p className="mt-1 text-xs text-muted-foreground max-w-sm">
-                      Illustrative dashboard result with evidence citations, interview questions & recruiter review controls.
-                    </p>
-                  </motion.div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Asymmetrical 8-Card Bento Grid */}
-      <section id="features" className="relative py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#7657FF] dark:text-[#22D3EE]">
-              Capabilities
-            </span>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-              An intelligent suite crafted for precision
-            </h2>
-          </div>
-
-          <div className="mt-14 grid gap-5 md:grid-cols-6">
-            {/* 1. Parsing */}
-            <SpotlightCard className="p-6 md:col-span-4">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#7657FF] dark:text-[#967BFF]">
-                <FileJson className="h-4 w-4" /> Intelligent Resume Parsing
-              </div>
-              <h3 className="mt-2 font-display text-xl font-bold">PDF → Verified Structured JSON</h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Layout-aware multi-column extraction with PyMuPDF, pdfplumber fallback, and OpenCV + Tesseract OCR.
-              </p>
-              <div className="mt-5 grid grid-cols-3 gap-2 font-mono text-[10px]">
-                {["Contact & Links", "Normalized Skills", "Merged Experience"].map((item) => (
-                  <div key={item} className="rounded-xl border border-border/70 bg-background/60 p-3 text-center">
-                    <span className="text-[#10B981]">✓</span> {item}
-                  </div>
-                ))}
-              </div>
-            </SpotlightCard>
-
-            {/* 2. Semantic Matching */}
-            <SpotlightCard className="p-6 md:col-span-2" spotlightColor="rgba(34,211,238,0.16)">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#22D3EE]">
-                <Target className="h-4 w-4" /> Semantic Matching
-              </div>
-              <h3 className="mt-2 font-display text-lg font-bold">Context-Aware Skill Graph</h3>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Guards against false positives like Java ≠ JavaScript and excludes negated claims.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-1.5 font-mono text-[10px]">
-                <span className="rounded-full bg-[#10B981]/15 px-2 py-1 text-[#10B981]">DRF → Django REST</span>
-                <span className="rounded-full bg-[#7657FF]/15 px-2 py-1 text-[#7657FF] dark:text-[#967BFF]">Sklearn → Scikit</span>
-              </div>
-            </SpotlightCard>
-
-            {/* 3. Bulk Processing */}
-            <SpotlightCard className="p-6 md:col-span-2">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#7657FF]">
-                <Layers className="h-4 w-4" /> Bulk Processing
-              </div>
-              <h3 className="mt-2 font-display text-lg font-bold">50 PDFs per batch</h3>
-              <p className="mt-1 text-xs text-muted-foreground">SHA-256 duplicate detection and real 10-stage pipeline logs.</p>
-              <div className="mt-4 flex -space-x-2">
-                {["#7657FF", "#22D3EE", "#10B981", "#967BFF"].map((c, i) => (
-                  <div key={i} className="h-9 w-9 rounded-xl border-2 border-card flex items-center justify-center text-[10px] font-bold text-white" style={{ backgroundColor: c }}>
-                    PDF
-                  </div>
-                ))}
-              </div>
-            </SpotlightCard>
-
-            {/* 4. Candidate Analytics */}
-            <SpotlightCard className="p-6 md:col-span-2">
-              <p className="text-xs font-semibold text-[#22D3EE]">Candidate Analytics</p>
-              <div className="mt-2 text-3xl font-extrabold">
-                <CountUp value={144} suffix="+" />
-              </div>
-              <p className="text-xs text-muted-foreground">Curated taxonomy skills tracked in real-time charts.</p>
-              <div className="mt-4 flex items-end gap-1.5 h-10">
-                {[40, 72, 55, 90, 68, 95].map((h, i) => (
-                  <div key={i} className="flex-1 rounded-t bg-gradient-to-t from-[#7657FF] to-[#22D3EE]" style={{ height: `${h}%` }} />
-                ))}
-              </div>
-            </SpotlightCard>
-
-            {/* 5. Explainable Matching */}
-            <SpotlightCard className="p-6 md:col-span-2 flex items-center justify-between gap-4">
-              <div>
-                <p className="text-xs font-semibold text-[#10B981]">Explainable</p>
-                <h3 className="mt-1 font-display text-lg font-bold">Deterministic Score</h3>
-                <p className="mt-1 text-xs text-muted-foreground">Weighted & auditable. Zero black-box hiring decisions.</p>
-              </div>
-              <ScoreRing score={88} size={70} strokeWidth={6} />
-            </SpotlightCard>
-
-            {/* 6. Candidate Comparison */}
-            <SpotlightCard className="p-6 md:col-span-3">
-              <h3 className="font-display text-lg font-bold">Side-by-Side Comparison</h3>
-              <p className="mt-1 text-xs text-muted-foreground">Compare up to 4 candidates with radar charts & Blind Review Mode.</p>
-              <div className="mt-4 space-y-2.5 text-xs">
-                {[
-                  { label: "Candidate A", pct: 91, color: "#7657FF" },
-                  { label: "Candidate B", pct: 76, color: "#22D3EE" },
-                ].map((c) => (
-                  <div key={c.label}>
-                    <div className="flex justify-between font-mono text-[10px]">
-                      <span>{c.label}</span>
-                      <span>{c.pct}%</span>
-                    </div>
-                    <div className="mt-1 h-2 overflow-hidden rounded-full bg-muted">
-                      <div className="h-full rounded-full" style={{ width: `${c.pct}%`, backgroundColor: c.color }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </SpotlightCard>
-
-            {/* 7. Secure Data */}
-            <SpotlightCard className="p-6 md:col-span-3">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#10B981]">
-                <ShieldCheck className="h-4 w-4" /> Security & Fairness
-              </div>
-              <h3 className="mt-2 font-display text-lg font-bold">Organization-Isolated & PII-Safe</h3>
-              <p className="mt-1 text-xs text-muted-foreground">
-                JWT rotation, RBAC, private PDF storage, audit trails, and prompt-injection sanitization built in.
-              </p>
-            </SpotlightCard>
-          </div>
-        </div>
-      </section>
-
-      {/* Technology & About */}
-      <section id="technology" className="border-y border-border/60 bg-muted/25 py-16">
-        <div className="mx-auto max-w-6xl px-4 text-center sm:px-6">
-          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Powered By</p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3 font-mono text-xs">
-            {["React 18", "TypeScript", "Three.js", "Framer Motion", "GSAP", "Django REST", "PostgreSQL", "PyMuPDF", "OpenCV", "Scikit-learn", "Google Gemini SDK"].map((t) => (
-              <span key={t} className="glass-surface rounded-full px-4 py-1.5 font-medium">{t}</span>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="about" className="py-24">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
-          <div className="lg:col-span-6">
-            <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#7657FF] dark:text-[#22D3EE]">
-              Human-in-the-Loop
-            </span>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-              Human decisions, amplified by intelligence.
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              TalentLens AI never auto-rejects, hires, or shortlists candidates. Every matching score reflects
-              documented requirement coverage with protected personal characteristics and university prestige excluded.
-            </p>
-            <div className="mt-6">
-              <CollaborationVisual />
-            </div>
-            <div className="mt-7">
-              <Link to="/register">
-                <MagneticButton className="bg-[#7657FF] text-white shadow-lg shadow-[#7657FF]/30 hover:bg-[#6544F5] dark:bg-[#967BFF] dark:text-[#08090E]">
-                  Create Recruiter Workspace <ArrowRight className="h-4 w-4" />
-                </MagneticButton>
+              <Link
+                to="/recruiter/login"
+                className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#E9EAF0] bg-white px-6 text-sm font-semibold text-[#101828] hover:border-[#635BFF]/40"
+              >
+                Recruiter Portal
               </Link>
             </div>
           </div>
-
-          <div className="relative lg:col-span-6 space-y-5">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 18 }}
-              whileInView={{ opacity: 1, scale: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="group relative overflow-hidden rounded-3xl border border-border/70 shadow-2xl"
-            >
-              <img
-                src="/images/team-collaboration.jpg"
-                alt="Diverse recruitment team collaborating in a glass office"
-                className="h-[290px] w-full object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#08090E]/75 via-[#08090E]/10 to-transparent" />
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
-                <div>
-                  <p className="font-display text-sm font-bold">Collaborative Hiring</p>
-                  <p className="text-[11px] text-slate-300">Transparent evidence shared across every reviewer.</p>
-                </div>
-                <span className="rounded-full bg-[#10B981]/20 border border-[#10B981]/40 px-2.5 py-1 font-mono text-[10px] text-[#10B981] backdrop-blur-md">
-                  Human Reviewed
-                </span>
-              </div>
-            </motion.div>
-            <AnimatedOpticsVisual />
-          </div>
         </div>
       </section>
 
-      <footer className="border-t border-border/60 py-10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-xs text-muted-foreground sm:flex-row sm:px-6">
-          <AppLogo size={28} animateOnMount={false} />
-          <div className="flex gap-6">
-            <a href="#features" className="hover:text-foreground">Features</a>
-            <a href="#how-it-works" className="hover:text-foreground">How It Works</a>
-            <a href="#about" className="hover:text-foreground">Fairness</a>
-            <Link to="/login" className="hover:text-foreground">Sign In</Link>
+      {/* Clean White Footer */}
+      <footer className="border-t border-[#E9EAF0] bg-white">
+        <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-4 px-6 py-8 sm:flex-row">
+          <div className="flex items-center gap-3">
+            <AppLogo size={26} animateOnMount={false} />
+            <span className="text-xs text-[#667085]">© {new Date().getFullYear()} TalentLens AI</span>
           </div>
-          <p>© {new Date().getFullYear()} TalentLens AI. All rights reserved.</p>
+          <div className="flex flex-wrap items-center gap-5 text-xs font-medium text-[#667085]">
+            <Link to="/candidate/login" className="hover:text-[#635BFF]">Candidate Portal</Link>
+            <Link to="/recruiter/login" className="hover:text-[#635BFF]">Recruiter Portal</Link>
+            <Link to="/admin/login" className="hover:text-[#635BFF]">Admin Console</Link>
+          </div>
         </div>
       </footer>
     </div>
   );
 }
+export default LandingPage;

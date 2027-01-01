@@ -102,7 +102,7 @@ export function OtpInput6({
                 setCountdown(cooldownSeconds);
                 onResend();
               }}
-              className="inline-flex items-center gap-1 font-semibold text-[#6366F1] hover:underline dark:text-[#818CF8]"
+              className="inline-flex items-center gap-1 font-semibold text-[#6366F1] hover:underline#818CF8]"
             >
               <RefreshCw className="h-3 w-3" /> Resend verification code
             </button>

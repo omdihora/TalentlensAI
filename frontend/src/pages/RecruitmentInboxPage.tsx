@@ -248,7 +248,7 @@ export function RecruitmentInboxPage() {
             variant="outline"
             size="sm"
             onClick={downloadExcel}
-            className="h-9 rounded-xl border-[#10B981]/30 bg-[#10B981]/5 text-[#059669] hover:bg-[#10B981]/10 dark:text-[#34D399]"
+            className="h-9 rounded-xl border-[#10B981]/30 bg-[#10B981]/5 text-[#059669] hover:bg-[#10B981]/10#34D399]"
           >
             <FileSpreadsheet className="h-4 w-4" />
             {filter === "internship" ? "Export Internships (.xlsx)" : "Download Excel (.xlsx)"}
@@ -257,7 +257,7 @@ export function RecruitmentInboxPage() {
             <RefreshCw className={`h-4 w-4 ${syncing ? "animate-spin" : ""}`} /> Sync Now
           </Button>
           <Link to="/recruiter/automation">
-            <Button size="sm" className="h-9 rounded-xl bg-foreground text-background hover:opacity-90 dark:bg-white dark:text-black">
+            <Button size="sm" className="h-9 rounded-xl bg-foreground text-background hover:opacity-90">
               <Settings className="h-4 w-4" /> Automation
             </Button>
           </Link>
@@ -286,7 +286,7 @@ export function RecruitmentInboxPage() {
                     onClick={() => setFilter(f.id)}
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                       active
-                        ? "bg-foreground text-background shadow-sm dark:bg-white dark:text-black"
+                        ? "bg-foreground text-background shadow-sm"
                         : "text-muted-foreground hover:bg-card/70 hover:text-foreground"
                     }`}
                   >
@@ -362,7 +362,7 @@ export function RecruitmentInboxPage() {
                     onClick={() => setFilter(active ? "all" : f.id)}
                     className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all ${
                       active
-                        ? "border-foreground bg-foreground/10 text-foreground dark:border-white dark:bg-white/15 dark:text-white"
+                        ? "border-foreground bg-foreground/10 text-foreground"
                         : "border-border/60 bg-background text-muted-foreground hover:border-border hover:text-foreground"
                     }`}
                   >
@@ -384,7 +384,7 @@ export function RecruitmentInboxPage() {
             description="Try clicking Sync Now to check your connected Gmail inbox, or switch to All Applications to view every imported email."
             action={
               <div className="flex flex-wrap items-center justify-center gap-2">
-                <Button size="sm" onClick={syncNow} disabled={syncing} className="rounded-xl bg-foreground text-background dark:bg-white dark:text-black">
+                <Button size="sm" onClick={syncNow} disabled={syncing} className="rounded-xl bg-foreground text-background">
                   <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} /> Sync Now
                 </Button>
                 {filter !== "all" && (
@@ -405,7 +405,7 @@ export function RecruitmentInboxPage() {
             </span>
             <button
               onClick={downloadExcel}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#059669] hover:underline dark:text-[#34D399]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#059669] hover:underline#34D399]"
             >
               <FileSpreadsheet className="h-3.5 w-3.5" /> Export Excel
             </button>
@@ -681,7 +681,7 @@ export function RecruitmentInboxPage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelected(null)}
-              className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px]"
+              className="fixed inset-0 z-40 bg-[#F7F8FC] backdrop-blur-[2px]"
             />
             <motion.aside
               initial={{ x: "100%" }}
@@ -984,7 +984,7 @@ function DetailContent({
         </div>
         {item.candidate && (
           <Link to={`/recruiter/candidates/${item.candidate}`} className="block">
-            <Button className="w-full rounded-xl bg-foreground text-background hover:opacity-90 dark:bg-white dark:text-black">
+            <Button className="w-full rounded-xl bg-foreground text-background hover:opacity-90">
               Open Full Candidate Profile <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
             </Button>
           </Link>

@@ -140,9 +140,9 @@ const SEVERITY_STYLES: Record<string, { badge: string; border: string; icon: str
     icon: "text-sky-400",
   },
   low: {
-    badge: "bg-zinc-500/15 text-zinc-300 border border-zinc-500/30",
+    badge: "bg-zinc-500/15 text-[#475467] border border-zinc-500/30",
     border: "border-l-4 border-l-zinc-500",
-    icon: "text-zinc-400",
+    icon: "text-[#667085]",
   },
 };
 
@@ -345,7 +345,7 @@ export function AtsOptimizerPanel({
   return (
     <div className="space-y-6">
       {/* Input Card */}
-      <Card className={cn("p-5 md:p-6", embedded && "border-white/10 bg-[#0B0B0F]")}>
+      <Card className={cn("p-5 md:p-6", embedded && "border-[#E9EAF0] bg-white")}>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="flex items-center gap-2 font-display text-lg font-bold">
@@ -360,14 +360,14 @@ export function AtsOptimizerPanel({
             </p>
           </div>
 
-          <div className="flex rounded-xl border border-white/10 bg-black/40 p-1 text-xs">
+          <div className="flex rounded-xl border border-[#E9EAF0] bg-[#F7F8FC] p-1 text-xs">
             {initialResumeId && (
               <button
                 onClick={() => setInputMode("stored")}
                 className={cn(
                   "rounded-lg px-3 py-1.5 font-medium transition-all",
                   inputMode === "stored"
-                    ? "bg-white text-black"
+                    ? "bg-[#635BFF] text-white"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -379,7 +379,7 @@ export function AtsOptimizerPanel({
               className={cn(
                 "rounded-lg px-3 py-1.5 font-medium transition-all",
                 inputMode === "file"
-                  ? "bg-white text-black"
+                  ? "bg-[#635BFF] text-white"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -390,7 +390,7 @@ export function AtsOptimizerPanel({
               className={cn(
                 "rounded-lg px-3 py-1.5 font-medium transition-all",
                 inputMode === "text"
-                  ? "bg-white text-black"
+                  ? "bg-[#635BFF] text-white"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -427,7 +427,7 @@ export function AtsOptimizerPanel({
                   "flex h-[160px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed p-5 text-center transition-all",
                   selectedFile
                     ? "border-emerald-500/50 bg-emerald-500/5"
-                    : "border-white/15 bg-white/[0.02] hover:border-white/30 hover:bg-white/[0.04]"
+                    : "border-[#E9EAF0] bg-[#F7F8FC] hover:border-[#635BFF]/40 hover:bg-[#F7F8FC]"
                 )}
               >
                 <input
@@ -477,7 +477,7 @@ export function AtsOptimizerPanel({
               <select
                 value={selectedJobId}
                 onChange={(e) => setSelectedJobId(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-[#0D0D12] px-3 py-2 text-xs text-foreground outline-none focus:border-indigo-500/60"
+                className="w-full rounded-xl border border-[#E9EAF0] bg-[#F7F8FC] px-3 py-2 text-xs text-foreground outline-none focus:border-indigo-500/60"
               >
                 <option value="">-- Select an active job (or paste JD below) --</option>
                 {jobsQuery.data.map((j: any) => (
@@ -492,7 +492,7 @@ export function AtsOptimizerPanel({
               value={jobTitle}
               onChange={(e) => setJobTitle(e.target.value)}
               placeholder="Target role title (e.g., Full-Stack Developer Intern)"
-              className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-foreground outline-none placeholder:text-muted-foreground/70 focus:border-white/30"
+              className="w-full rounded-xl border border-[#E9EAF0] bg-[#F7F8FC] px-3 py-2 text-xs text-foreground outline-none placeholder:text-muted-foreground/70 focus:border-white/30"
             />
             <Textarea
               value={jobDescription}
@@ -582,7 +582,7 @@ export function AtsOptimizerPanel({
                     <Button
                       onClick={downloadPdf}
                       disabled={downloading}
-                      className="gap-2 bg-white text-black hover:bg-zinc-200"
+                      className="gap-2 bg-[#635BFF] text-white hover:bg-[#5146E5]"
                     >
                       <Download className="h-4 w-4" />
                       {downloading ? "Generating PDF..." : "Download Improved PDF"}
@@ -613,7 +613,7 @@ export function AtsOptimizerPanel({
               </div>
 
               {/* 8-Category Breakdown */}
-              <div className="mt-6 grid gap-3 border-t border-white/10 pt-5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-6 grid gap-3 border-t border-[#E9EAF0] pt-5 sm:grid-cols-2 lg:grid-cols-4">
                 {before.category_scores.map((cat, idx) => {
                   const afterCat = after.category_scores[idx] || cat;
                   const pct = Math.round((afterCat.score / afterCat.max_score) * 100);
@@ -621,7 +621,7 @@ export function AtsOptimizerPanel({
                   return (
                     <div
                       key={cat.key}
-                      className="rounded-xl border border-white/10 bg-white/[0.02] p-3"
+                      className="rounded-xl border border-[#E9EAF0] bg-[#F7F8FC] p-3"
                     >
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-medium text-foreground">{cat.label}</span>
@@ -697,8 +697,8 @@ export function AtsOptimizerPanel({
                   className={cn(
                     "flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition-all",
                     activeTab === t.id
-                      ? "border-white bg-white text-black"
-                      : "border-white/10 bg-white/[0.03] text-muted-foreground hover:text-foreground"
+                      ? "border-white bg-[#635BFF] text-white"
+                      : "border-[#E9EAF0] bg-[#F7F8FC] text-muted-foreground hover:text-foreground"
                   )}
                 >
                   <t.icon className="h-3.5 w-3.5" />
@@ -739,7 +739,7 @@ export function AtsOptimizerPanel({
                                 -{m.score_impact} pts
                               </span>
                             ) : null}
-                            <span className="rounded-md bg-white/[0.05] px-2 py-0.5 text-[10px] text-muted-foreground">
+                            <span className="rounded-md bg-[#F7F8FC] px-2 py-0.5 text-[10px] text-muted-foreground">
                               {m.category}
                             </span>
                             <span
@@ -754,7 +754,7 @@ export function AtsOptimizerPanel({
                         </div>
 
                         {m.why_it_matters && (
-                          <div className="ml-6 rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-xs text-zinc-300">
+                          <div className="ml-6 rounded-xl border border-[#E9EAF0] bg-[#F7F8FC] px-3 py-2 text-xs text-[#475467]">
                             <span className="font-semibold text-white">Why this hurts your score: </span>
                             {m.why_it_matters}
                           </div>
@@ -810,7 +810,7 @@ export function AtsOptimizerPanel({
                       {after.improvements.map((imp, i) => (
                         <li
                           key={i}
-                          className="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3"
+                          className="flex items-start justify-between gap-3 rounded-xl border border-[#E9EAF0] bg-[#F7F8FC] p-3"
                         >
                           <div>
                             <p className="text-xs font-medium text-foreground">{imp.action}</p>

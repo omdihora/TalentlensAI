@@ -24,12 +24,12 @@ export function PremiumCard({
 
   const variantClasses: Record<PremiumCardVariant, string> = {
     default:
-      "bg-card border border-border/80 shadow-[0_2px_12px_-4px_rgba(17,24,39,0.06)] dark:shadow-[0_12px_36px_-14px_rgba(0,0,0,0.85)]",
+      "bg-card border border-border/80 shadow-[0_2px_12px_-4px_rgba(17,24,39,0.06)](0,0,0,0.85)]",
     glass: "glass-surface",
     gradient:
       "bg-gradient-to-br from-[#111111] via-[#191919] to-[#0A0A0A] text-white border border-white/12 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)]",
     elevated:
-      "bg-card border border-border shadow-[0_12px_36px_-12px_rgba(17,24,39,0.12)] dark:bg-[#141414] dark:border-white/12",
+      "bg-card border border-border shadow-[0_12px_36px_-12px_rgba(17,24,39,0.12)]#F7F8FC]",
     subtle: "bg-muted/40 border border-border/60",
   };
 
@@ -48,7 +48,7 @@ export function PremiumCard({
       transition={{ type: "spring", stiffness: 360, damping: 24 }}
       className={cn(
         "relative overflow-hidden rounded-[24px] transition-[border-color,box-shadow] duration-300",
-        hover && variant !== "gradient" && "hover:border-foreground/25 dark:hover:border-white/25",
+        hover && variant !== "gradient" && "hover:border-foreground/25",
         variantClasses[variant],
         className
       )}
@@ -69,12 +69,12 @@ export function PremiumCard({
 
 const STAT_THEMES = {
   indigo: {
-    iconBg: "bg-foreground/8 text-foreground dark:bg-white/10 dark:text-white",
+    iconBg: "bg-foreground/8 text-foreground",
     accent: "#E5E5E5",
     ring: "from-white/12 to-transparent",
   },
   blue: {
-    iconBg: "bg-sky-500/12 text-sky-600 dark:text-sky-400",
+    iconBg: "bg-sky-500/12 text-sky-600",
     accent: "#0EA5E9",
     ring: "from-sky-500/20 to-transparent",
   },
@@ -255,11 +255,11 @@ export function SkillBadge({
   tone?: "matched" | "missing" | "related" | "unverified" | "default";
 }) {
   const styles = {
-    matched: "bg-[#10B981]/12 text-[#059669] dark:text-[#34D399] border-[#10B981]/25",
-    missing: "bg-[#EF4444]/10 text-[#DC2626] dark:text-[#F87171] border-[#EF4444]/25",
-    related: "bg-[#F59E0B]/12 text-[#D97706] dark:text-[#FBBF24] border-[#F59E0B]/25",
-    unverified: "bg-[#A78BFA]/12 text-[#7C3AED] dark:text-[#C4B5FD] border-[#A78BFA]/25",
-    default: "bg-[#6366F1]/10 text-[#4F46E5] dark:text-[#A5B4FC] border-[#6366F1]/20",
+    matched: "bg-[#10B981]/12 text-[#059669]#34D399] border-[#10B981]/25",
+    missing: "bg-[#EF4444]/10 text-[#DC2626]#F87171] border-[#EF4444]/25",
+    related: "bg-[#F59E0B]/12 text-[#D97706]#FBBF24] border-[#F59E0B]/25",
+    unverified: "bg-[#A78BFA]/12 text-[#7C3AED]#C4B5FD] border-[#A78BFA]/25",
+    default: "bg-[#6366F1]/10 text-[#4F46E5]#A5B4FC] border-[#6366F1]/20",
   };
   return (
     <span className={cn("inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium", styles[tone])}>
@@ -289,7 +289,7 @@ export function AIInsightCard({
       <div className="h-full rounded-[23px] bg-card p-6">
         <div className="mb-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-foreground text-background dark:bg-white dark:text-black">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-foreground text-background">
               <Target className="h-4 w-4" />
             </div>
             <h3 className="font-display text-[15px] font-bold">{title}</h3>

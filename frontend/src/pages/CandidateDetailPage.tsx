@@ -262,7 +262,7 @@ export function CandidateDetailPage() {
                 <Button
                   size="sm"
                   onClick={() => setActiveTab("ATS Optimizer")}
-                  className="bg-white text-black hover:bg-zinc-200"
+                  className="bg-[#635BFF] text-white hover:bg-[#5146E5]"
                 >
                   Open ATS Optimizer
                 </Button>
@@ -299,7 +299,7 @@ export function CandidateDetailPage() {
                 {activeMatch && (
                   <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-4">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+                      <span className="text-xs font-semibold text-indigo-700">
                         Matched Job: {activeMatch.job_title} (v{activeMatch.job_version})
                       </span>
                       <Badge variant="default">{activeMatch.score_label}</Badge>
@@ -330,7 +330,7 @@ export function CandidateDetailPage() {
                 {activeMatch && (
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
-                      <h4 className="flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                      <h4 className="flex items-center gap-1.5 text-xs font-bold text-emerald-700">
                         <CheckCircle2 className="h-3.5 w-3.5" /> Matched Required Skills
                       </h4>
                       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -341,7 +341,7 @@ export function CandidateDetailPage() {
                       </div>
                     </div>
                     <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
-                      <h4 className="flex items-center gap-1.5 text-xs font-bold text-amber-700 dark:text-amber-300">
+                      <h4 className="flex items-center gap-1.5 text-xs font-bold text-amber-700">
                         <AlertTriangle className="h-3.5 w-3.5" /> Missing Documented Required
                       </h4>
                       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -605,7 +605,7 @@ export function CandidateDetailPage() {
 
             {activeMatch.explanation?.math_formula && (
               <div className="rounded-2xl border border-[#7657FF]/30 bg-[#7657FF]/5 p-4">
-                <p className="font-mono text-[10px] uppercase tracking-wider text-[#7657FF] dark:text-[#22D3EE]">Exact Formula</p>
+                <p className="font-mono text-[10px] uppercase tracking-wider text-[#7657FF]#22D3EE]">Exact Formula</p>
                 <p className="mt-1 font-mono text-xs break-words">{activeMatch.explanation.math_formula}</p>
               </div>
             )}
@@ -617,7 +617,7 @@ export function CandidateDetailPage() {
                   <div className="flex gap-4 font-mono">
                     <span className="text-muted-foreground">Raw: {b.raw_score != null ? `${b.raw_score}%` : "Excluded"}</span>
                     <span className="text-muted-foreground">Weight: {b.normalized_weight}%</span>
-                    <span className="font-bold text-[#7657FF] dark:text-[#22D3EE]">+{b.weighted_contribution}</span>
+                    <span className="font-bold text-[#7657FF]#22D3EE]">+{b.weighted_contribution}</span>
                   </div>
                 </div>
               ))}

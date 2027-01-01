@@ -104,7 +104,7 @@ export function SkillMatchNetwork({
     <div className="space-y-4">
       {/* Desktop SVG Network */}
       <div className="hidden overflow-x-auto rounded-2xl border border-border/70 bg-[#07080D] p-4 sm:block">
-        <div className="mb-2 flex items-center justify-between px-2 font-mono text-[10px] uppercase tracking-widest text-slate-400">
+        <div className="mb-2 flex items-center justify-between px-2 font-mono text-[10px] uppercase tracking-widest text-[#667085]">
           <span>Candidate Skills</span>
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1"><span className="h-0.5 w-3 bg-[#10B981]" /> Confirmed</span>

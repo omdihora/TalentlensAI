@@ -39,9 +39,9 @@ function LiveArchitectureMap({ health }: { health: any }) {
   const halfW = boxW / 2;
 
   return (
-    <div className="rounded-3xl border border-border/80 bg-[#0A0A0A] p-5 text-[#F8FAFC] overflow-x-auto">
+    <div className="rounded-3xl border border-[#E9EAF0] bg-white p-5 text-[#101828] shadow-sm overflow-x-auto">
       <div className="mb-3 flex items-center justify-between">
-        <span className="font-mono text-[10px] uppercase tracking-widest text-neutral-400">
+        <span className="font-mono text-[10px] uppercase tracking-widest text-[#667085]">
           Live Service Architecture
         </span>
         <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-[#10B981]">
@@ -54,7 +54,7 @@ function LiveArchitectureMap({ health }: { health: any }) {
           const n2 = nodes[b];
           return (
             <g key={i}>
-              <line x1={n1.x + halfW} y1={n1.y} x2={n2.x - halfW} y2={n2.y} stroke="#262626" strokeWidth="2" />
+              <line x1={n1.x + halfW} y1={n1.y} x2={n2.x - halfW} y2={n2.y} stroke="#E9EAF0" strokeWidth="2" />
               <motion.line
                 x1={n1.x + halfW}
                 y1={n1.y}
@@ -75,13 +75,13 @@ function LiveArchitectureMap({ health }: { health: any }) {
               width={boxW}
               height="48"
               rx="12"
-              fill="#141414"
-              stroke={n.warn ? "#F59E0B" : n.ok ? "rgba(255,255,255,0.22)" : "#F43F5E"}
+              fill="#F7F8FC"
+              stroke={n.warn ? "#F59E0B" : n.ok ? "#D5D9E2" : "#F43F5E"}
               strokeWidth="1.2"
             />
             <circle cx="15" cy="18" r="3.8" fill={n.warn ? "#F59E0B" : n.ok ? "#10B981" : "#F43F5E"} />
-            <text x="26" y="21" fill="#F8FAFC" fontSize="10.5" fontWeight="700">{n.label}</text>
-            <text x="15" y="36" fill="#A3A3A3" fontSize="9" fontFamily="monospace">{n.sub}</text>
+            <text x="26" y="21" fill="#101828" fontSize="10.5" fontWeight="700">{n.label}</text>
+            <text x="15" y="36" fill="#667085" fontSize="9" fontFamily="monospace">{n.sub}</text>
           </g>
         ))}
       </svg>
@@ -125,7 +125,7 @@ export function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl border border-[#252735] bg-[#0B0C14] p-6 text-[#F8FAFC]">
+      <div className="rounded-3xl border border-[#E9EAF0] bg-white p-6 text-[#101828] shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7657FF] to-[#22D3EE]">
@@ -163,7 +163,7 @@ export function AdminDashboardPage() {
                     <CountUp value={Number(c.val)} decimals={c.dec || 0} />
                   </p>
                 </div>
-                <c.icon className="h-5 w-5 text-[#7657FF] dark:text-[#22D3EE]" />
+                <c.icon className="h-5 w-5 text-[#7657FF]#22D3EE]" />
               </Card>
             ))}
           </div>
@@ -185,7 +185,7 @@ export function AdminDashboardPage() {
                   onClick={() => setEmailSource(s.id)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                     emailSource === s.id
-                      ? "bg-foreground text-background dark:bg-white dark:text-black"
+                      ? "bg-foreground text-background"
                       : "border border-border/60 text-muted-foreground hover:text-foreground"
                   }`}
                 >

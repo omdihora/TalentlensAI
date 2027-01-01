@@ -224,7 +224,7 @@ export function AppLayout() {
                     cn(
                       "group relative flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[12.5px] font-medium transition-all",
                       isActive
-                        ? "bg-black/5 text-foreground dark:bg-white/[0.09] dark:text-white"
+                        ? "bg-black/5 text-foreground"
                         : "text-muted-foreground hover:bg-accent/70 hover:text-foreground",
                       collapsed && "justify-center px-2"
                     )
@@ -235,7 +235,7 @@ export function AppLayout() {
                       {isActive && (
                         <motion.span
                           layoutId="sidebarActiveBar"
-                          className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-foreground dark:bg-white"
+                          className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-foreground"
                           transition={{ type: "spring", stiffness: 360, damping: 28 }}
                         />
                       )}
@@ -269,7 +269,7 @@ export function AppLayout() {
                   "flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium transition-all",
                   isActive
                     ? "bg-gradient-to-r from-[#6366F1] to-[#22D3EE] text-white shadow-md"
-                    : "text-[#6366F1] hover:bg-[#6366F1]/10 dark:text-[#22D3EE]",
+                    : "text-[#6366F1] hover:bg-[#6366F1]/10#22D3EE]",
                   collapsed && "justify-center px-2"
                 )
               }
@@ -311,15 +311,15 @@ export function AppLayout() {
   );
 
   return (
-    <div className="relative flex min-h-screen overflow-x-hidden bg-[#F6F7FB] dark:bg-[#030303]">
+    <div className="relative flex min-h-screen overflow-x-hidden bg-[#F6F7FB]#F7F8FC]">
       {/* Animated Obsidian Background Objects */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden>
         <div className="bg-grid-subtle absolute inset-0 opacity-60" />
         {/* Soft monochrome spotlight orbs */}
-        <div className="animate-float-drift absolute -top-36 left-[22%] h-[420px] w-[420px] rounded-full bg-black/[0.03] blur-[120px] dark:bg-white/[0.045]" />
-        <div className="animate-float-slow absolute bottom-[-160px] right-[8%] h-[380px] w-[380px] rounded-full bg-black/[0.025] blur-[120px] dark:bg-white/[0.035]" />
+        <div className="animate-float-drift absolute -top-36 left-[22%] h-[420px] w-[420px] rounded-full bg-black/[0.03] blur-[120px]" />
+        <div className="animate-float-slow absolute bottom-[-160px] right-[8%] h-[380px] w-[380px] rounded-full bg-black/[0.025] blur-[120px]" />
         {/* Orbiting wireframe ring (subtle, far corner only) */}
-        <div className="animate-orbit-spin absolute right-[-120px] top-[10%] hidden h-[340px] w-[340px] rounded-full border border-dashed border-black/[0.05] dark:border-white/[0.06] lg:block">
+        <div className="animate-orbit-spin absolute right-[-120px] top-[10%] hidden h-[340px] w-[340px] rounded-full border border-dashed border-black/[0.05] lg:block">
           <span className="absolute -top-1 left-1/2 h-2 w-2 rounded-full bg-white/60 shadow-[0_0_12px_rgba(255,255,255,0.8)]" />
         </div>
       </div>
@@ -336,7 +336,7 @@ export function AppLayout() {
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="fixed inset-0 bg-[#09090F]/60 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
+          <div className="fixed inset-0 bg-[#F7F8FC]/60 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
           <aside className="relative z-10 w-[264px] bg-card shadow-2xl">{sidebarBody}</aside>
         </div>
       )}
@@ -357,7 +357,7 @@ export function AppLayout() {
               <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                 <span className="hidden sm:inline">TalentLens AI</span>
                 <span className="hidden sm:inline">/</span>
-                <span className="truncate text-foreground/80 dark:text-white">{pageTitle}</span>
+                <span className="truncate text-foreground/80">{pageTitle}</span>
               </div>
               <h2 className="mt-0.5 truncate font-display text-sm font-bold leading-none">{pageTitle}</h2>
             </div>
@@ -381,7 +381,7 @@ export function AppLayout() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => navigate("/upload")}
-              className="hidden h-9 items-center gap-1.5 rounded-xl bg-foreground px-3.5 text-xs font-semibold text-background shadow-sm transition-all hover:opacity-90 dark:bg-white dark:text-black sm:inline-flex"
+              className="hidden h-9 items-center gap-1.5 rounded-xl bg-foreground px-3.5 text-xs font-semibold text-background shadow-sm transition-all hover:opacity-90 sm:inline-flex"
             >
               <Upload className="h-3.5 w-3.5" /> Upload
             </button>

@@ -131,7 +131,7 @@ export function AutomationSettingsPage() {
             </div>
           ))}
           <div className="flex flex-wrap gap-2 pt-2">
-            <Button onClick={() => connectGoogle(false)} size="sm" className="rounded-xl bg-foreground text-background dark:bg-white dark:text-black">
+            <Button onClick={() => connectGoogle(false)} size="sm" className="rounded-xl bg-foreground text-background">
               {activeEmails.length > 0 ? "Reconnect Email" : "Connect Company Email"}
             </Button>
             {activeEmails.length > 0 && (

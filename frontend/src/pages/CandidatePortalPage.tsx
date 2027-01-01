@@ -103,7 +103,7 @@ export function CandidatePortalDashboard() {
               </p>
             </div>
             <Link to={`/candidate/profile?resume_id=${latestResume.id}`}>
-              <Button size="sm" className="gap-1.5 rounded-xl bg-white text-black hover:bg-zinc-200">
+              <Button size="sm" className="gap-1.5 rounded-xl bg-[#635BFF] text-white hover:bg-[#5146E5]">
                 <Gauge className="h-3.5 w-3.5" /> See All Mistakes & Fix Resume
               </Button>
             </Link>
@@ -114,13 +114,13 @@ export function CandidatePortalDashboard() {
           ) : audit ? (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-4">
-                <div className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5">
+                <div className="rounded-xl border border-[#E9EAF0] bg-[#F7F8FC] px-4 py-2.5">
                   <div className="text-[10px] uppercase tracking-wider text-muted-foreground">ATS Score</div>
                   <div className="font-mono text-xl font-bold text-foreground">
                     {audit.overall_score}<span className="text-xs text-muted-foreground">/100</span>
                   </div>
                 </div>
-                <div className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5">
+                <div className="rounded-xl border border-[#E9EAF0] bg-[#F7F8FC] px-4 py-2.5">
                   <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Grade</div>
                   <div className="font-mono text-xl font-bold text-[#22D3EE]">{audit.grade}</div>
                 </div>
@@ -133,7 +133,7 @@ export function CandidatePortalDashboard() {
               {(audit.mistakes || []).length > 0 ? (
                 <div className="space-y-2.5">
                   {(audit.mistakes || []).slice(0, 3).map((m: any, idx: number) => (
-                    <div key={idx} className="rounded-xl border border-white/10 bg-white/[0.02] p-3.5 space-y-1">
+                    <div key={idx} className="rounded-xl border border-[#E9EAF0] bg-[#F7F8FC] p-3.5 space-y-1">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-xs font-semibold text-foreground">{m.title}</span>
                         <span className="rounded-md bg-rose-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-400">
@@ -160,7 +160,7 @@ export function CandidatePortalDashboard() {
             </p>
           </div>
           <Link to="/candidate/resumes">
-            <Button size="sm" className="gap-1.5 rounded-xl bg-white text-black hover:bg-zinc-200">
+            <Button size="sm" className="gap-1.5 rounded-xl bg-[#635BFF] text-white hover:bg-[#5146E5]">
               <Upload className="h-3.5 w-3.5" /> Upload Resume
             </Button>
           </Link>
@@ -294,7 +294,7 @@ export function CandidateApplicationsPage() {
           <PremiumCard className="p-10 text-center space-y-3" hover={false}>
             <p className="text-xs text-muted-foreground">You have not submitted any applications yet.</p>
             <Link to="/candidate/jobs">
-              <Button size="sm" className="rounded-xl bg-foreground text-background dark:bg-white dark:text-black">
+              <Button size="sm" className="rounded-xl bg-foreground text-background">
                 Browse Open Jobs
               </Button>
             </Link>
@@ -347,7 +347,7 @@ export function CandidateInterviewsPage() {
               Once a recruiter shortlists you or schedules an interview, it will appear here and in your email.
             </p>
             <Link to="/candidate/jobs">
-              <Button size="sm" className="rounded-xl bg-foreground text-background dark:bg-white dark:text-black">
+              <Button size="sm" className="rounded-xl bg-foreground text-background">
                 Browse Open Jobs
               </Button>
             </Link>
@@ -394,7 +394,7 @@ export function CandidateResumesPage() {
         <label
           role="button"
           tabIndex={0}
-          className="cursor-pointer rounded-xl bg-foreground px-4 py-2.5 text-sm font-semibold text-background dark:bg-white dark:text-black"
+          className="cursor-pointer rounded-xl bg-foreground px-4 py-2.5 text-sm font-semibold text-background"
         >
           <Upload className="mr-2 inline h-4 w-4" />
           {uploading ? "Uploading..." : "Upload PDF"}
@@ -414,7 +414,7 @@ export function CandidateResumesPage() {
             <div className="flex items-center gap-2">
               <Badge variant={r.processing_status === "completed" ? "success" : "warning"}>{statusLabel(r.processing_status)}</Badge>
               <Link to={`/candidate/profile?resume_id=${r.id}`}>
-                <Button size="sm" className="gap-1.5 rounded-xl bg-white text-black hover:bg-zinc-200">
+                <Button size="sm" className="gap-1.5 rounded-xl bg-[#635BFF] text-white hover:bg-[#5146E5]">
                   <Gauge className="h-3.5 w-3.5" /> View Mistakes & ATS
                 </Button>
               </Link>
@@ -453,11 +453,11 @@ export function CandidateProfilePage() {
             Analyze your resume, review every mistake in detail, download an improved single-page ATS PDF, or update your account settings.
           </p>
         </div>
-        <div className="flex rounded-xl border border-white/10 bg-black/40 p-1 text-xs">
+        <div className="flex rounded-xl border border-[#E9EAF0] bg-[#F7F8FC] p-1 text-xs">
           <button
             onClick={() => setTab("ats")}
             className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 font-semibold transition-all ${
-              tab === "ats" ? "bg-white text-black" : "text-muted-foreground hover:text-foreground"
+              tab === "ats" ? "bg-[#635BFF] text-white" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <Gauge className="h-3.5 w-3.5" /> Resume Analyzer & ATS
@@ -465,7 +465,7 @@ export function CandidateProfilePage() {
           <button
             onClick={() => setTab("profile")}
             className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 font-semibold transition-all ${
-              tab === "profile" ? "bg-white text-black" : "text-muted-foreground hover:text-foreground"
+              tab === "profile" ? "bg-[#635BFF] text-white" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <User className="h-3.5 w-3.5" /> Profile & Security
@@ -483,7 +483,7 @@ export function CandidateProfilePage() {
                 <select
                   value={activeResumeId}
                   onChange={(e) => setPickedId(e.target.value)}
-                  className="rounded-lg border border-white/10 bg-[#0D0D12] px-3 py-1.5 text-xs font-medium text-foreground outline-none"
+                  className="rounded-lg border border-[#E9EAF0] bg-[#F7F8FC] px-3 py-1.5 text-xs font-medium text-foreground outline-none"
                 >
                   {resumes.map((r: any) => (
                     <option key={r.id} value={r.id}>

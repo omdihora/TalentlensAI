@@ -142,7 +142,7 @@ function ResumeScene({ dark }: { dark: boolean }) {
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.25 + idx * 0.07, duration: 0.45 }}
-                className="pointer-events-none whitespace-nowrap rounded-full border border-white/20 bg-[#0E101A]/85 px-2.5 py-1 font-mono text-[10px] font-semibold text-white shadow-lg backdrop-blur-md"
+                className="pointer-events-none whitespace-nowrap rounded-full border border-[#E9EAF0] bg-[#0E101A]/85 px-2.5 py-1 font-mono text-[10px] font-semibold text-white shadow-lg backdrop-blur-md"
                 style={{ boxShadow: `0 0 18px ${tag.color}40` }}
               >
                 <span
@@ -178,7 +178,7 @@ function FallbackScanner({ dark }: { dark: boolean }) {
         </div>
         <div className="mt-5 flex flex-wrap gap-1.5">
           {["Python", "ML", "React", "Django", "SQL", "NLP"].map((s) => (
-            <span key={s} className="rounded-full bg-[#7657FF]/15 px-2 py-0.5 font-mono text-[10px] font-medium text-[#7657FF] dark:text-[#22D3EE]">
+            <span key={s} className="rounded-full bg-[#7657FF]/15 px-2 py-0.5 font-mono text-[10px] font-medium text-[#7657FF]#22D3EE]">
               {s}
             </span>
           ))}

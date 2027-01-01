@@ -212,7 +212,7 @@ export function JobsPage() {
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#6366F1]/12 text-[#6366F1] dark:text-[#818CF8]">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#6366F1]/12 text-[#6366F1]#818CF8]">
                         <Briefcase className="h-5 w-5" />
                       </div>
                       <div>

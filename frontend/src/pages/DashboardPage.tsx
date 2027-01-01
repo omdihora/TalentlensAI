@@ -84,10 +84,10 @@ export function DashboardPage() {
         variant="gradient"
         hover={false}
         spotlight={false}
-        className="border border-white/10 bg-gradient-to-br from-[#070707] via-[#101010] to-[#050505] p-6 lg:px-9 lg:py-8 shadow-[0_28px_80px_-24px_rgba(0,0,0,0.95)]"
+        className="border border-[#E9EAF0] bg-gradient-to-br from-[#070707] via-[#101010] to-[#050505] p-6 lg:px-9 lg:py-8 shadow-[0_28px_80px_-24px_rgba(0,0,0,0.95)]"
       >
         <AmbientParticles density={34} className="opacity-55" />
-        <div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-white/[0.06] blur-[110px] animate-float-slow" />
+        <div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-[#F7F8FC] blur-[110px] animate-float-slow" />
         <div className="pointer-events-none absolute left-1/4 -bottom-28 h-72 w-72 rounded-full bg-[#10B981]/[0.08] blur-[110px] animate-float-drift" />
         <div className="bg-grid-subtle pointer-events-none absolute inset-0 opacity-60" />
         {/* Animated horizontal shimmer sweep */}
@@ -95,24 +95,24 @@ export function DashboardPage() {
         <div className="relative z-10 grid items-center gap-6 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.06] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-neutral-200 backdrop-blur-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-[#F7F8FC] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-neutral-200 backdrop-blur-sm">
                 {user?.organization_name || "TalentLens Workspace"}
               </span>
             </div>
             <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
               {getGreeting()}, <span className="text-gradient-brand">{firstName}</span>
             </h1>
-            <p className="mt-2 max-w-lg text-sm text-neutral-400">
+            <p className="mt-2 max-w-lg text-sm text-[#667085]">
               Your AI recruitment command center — live extraction quality, skill networks, and deterministic candidate alignment.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link to="/upload">
-                <Button className="rounded-xl bg-white text-black font-semibold shadow-lg shadow-white/10 hover:bg-neutral-200 border-0 transition-transform active:scale-95">
+                <Button className="rounded-xl bg-[#635BFF] text-white font-semibold shadow-lg shadow-white/10 hover:bg-neutral-200 border-0 transition-transform active:scale-95">
                   <Upload className="h-4 w-4" /> Upload Resumes
                 </Button>
               </Link>
               <Link to="/jobs">
-                <Button variant="ghost" className="rounded-xl border border-white/15 bg-white/[0.05] text-white hover:bg-white/[0.12] backdrop-blur-md">
+                <Button variant="ghost" className="rounded-xl border border-[#E9EAF0] bg-[#F7F8FC] text-white hover:bg-white/[0.12] backdrop-blur-md">
                   <Plus className="h-4 w-4" /> Create New Job
                 </Button>
               </Link>
@@ -125,12 +125,12 @@ export function DashboardPage() {
               <motion.div
                 animate={{ y: [0, -7, 0], rotate: [-11, -8, -11] }}
                 transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute left-2 top-3 h-40 w-56 rounded-2xl border border-white/12 bg-[#0E0E0E]/85 p-3 backdrop-blur-md shadow-2xl"
+                className="absolute left-2 top-3 h-40 w-56 rounded-2xl border border-white/12 bg-white/85 p-3 backdrop-blur-md shadow-2xl"
               />
               <motion.div
                 animate={{ y: [0, 7, 0], rotate: [8, 11, 8] }}
                 transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute right-0 top-5 h-40 w-56 rounded-2xl border border-white/12 bg-[#141414]/85 p-3 backdrop-blur-md shadow-2xl"
+                className="absolute right-0 top-5 h-40 w-56 rounded-2xl border border-white/12 bg-[#F7F8FC]/85 p-3 backdrop-blur-md shadow-2xl"
               />
               {/* Front main glass resume card */}
               <motion.div
@@ -391,7 +391,7 @@ export function DashboardPage() {
             <h3 className="font-display text-[16px] font-bold">Recent Candidates</h3>
             <p className="text-xs text-muted-foreground">Latest analysed candidate profiles</p>
           </div>
-          <Link to="/candidates" className="text-xs font-semibold text-[#6366F1] hover:underline dark:text-[#818CF8]">
+          <Link to="/candidates" className="text-xs font-semibold text-[#6366F1] hover:underline#818CF8]">
             View all →
           </Link>
         </div>
@@ -422,7 +422,7 @@ export function DashboardPage() {
                   <tr key={c.id} className="transition-colors hover:bg-accent/30">
                     <td className="px-6 py-3.5">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#6366F1]/15 to-[#22D3EE]/15 font-display text-xs font-bold text-[#4F46E5] dark:text-[#A5B4FC]">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#6366F1]/15 to-[#22D3EE]/15 font-display text-xs font-bold text-[#4F46E5]#A5B4FC]">
                           {c.full_name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase()}
                         </div>
                         <div>

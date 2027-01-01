@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 export function AuroraBackground({ className }: { className?: string }) {
   return (
     <div className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)} aria-hidden>
-      <div className="absolute -top-40 -left-32 h-[540px] w-[540px] rounded-full bg-[#7657FF]/20 blur-[120px] animate-aurora dark:bg-[#967BFF]/18" />
-      <div className="absolute -top-20 -right-24 h-[460px] w-[460px] rounded-full bg-[#22D3EE]/16 blur-[120px] animate-aurora-slow dark:bg-[#22D3EE]/14" />
+      <div className="absolute -top-40 -left-32 h-[540px] w-[540px] rounded-full bg-[#7657FF]/20 blur-[120px] animate-aurora#967BFF]/18" />
+      <div className="absolute -top-20 -right-24 h-[460px] w-[460px] rounded-full bg-[#22D3EE]/16 blur-[120px] animate-aurora-slow#22D3EE]/14" />
       <div className="absolute bottom-[-180px] left-1/3 h-[420px] w-[560px] rounded-full bg-[#7657FF]/12 blur-[130px] animate-aurora" />
       <div className="bg-grid-subtle absolute inset-0 opacity-70" />
       <div className="noise-overlay absolute inset-0" />
@@ -176,7 +176,7 @@ export function RotatingText({
           animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
           exit={{ y: -20, opacity: 0, filter: "blur(6px)" }}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="inline-block whitespace-nowrap font-medium text-[#7657FF] dark:text-[#22D3EE]"
+          className="inline-block whitespace-nowrap font-medium text-[#7657FF]#22D3EE]"
         >
           {items[index]}
         </motion.span>

@@ -75,28 +75,25 @@ export const useAuthStore = create<AuthState>((set) => ({
 }));
 
 interface ThemeState {
-  theme: "light" | "dark";
+  theme: "light";
   toggleTheme: () => void;
   setTheme: (theme: "light" | "dark") => void;
 }
 
-const initialTheme = (localStorage.getItem("tl_theme") as "light" | "dark") || "dark";
 if (typeof document !== "undefined") {
-  document.documentElement.classList.toggle("dark", initialTheme === "dark");
+  document.documentElement.classList.remove("dark");
+  document.documentElement.style.colorScheme = "light";
+  try {
+    localStorage.removeItem("tl_theme");
+  } catch {}
 }
 
-export const useThemeStore = create<ThemeState>((set) => ({
-  theme: initialTheme,
-  toggleTheme: () =>
-    set((state) => {
-      const next = state.theme === "dark" ? "light" : "dark";
-      localStorage.setItem("tl_theme", next);
-      document.documentElement.classList.toggle("dark", next === "dark");
-      return { theme: next };
-    }),
-  setTheme: (theme) => {
-    localStorage.setItem("tl_theme", theme);
-    document.documentElement.classList.toggle("dark", theme === "dark");
-    set({ theme });
+export const useThemeStore = create<ThemeState>(() => ({
+  theme: "light",
+  toggleTheme: () => {
+    document.documentElement.classList.remove("dark");
+  },
+  setTheme: () => {
+    document.documentElement.classList.remove("dark");
   },
 }));

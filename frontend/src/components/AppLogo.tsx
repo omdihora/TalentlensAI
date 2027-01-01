@@ -11,7 +11,7 @@ export function AppLogo({
   onDark?: boolean;
   className?: string;
 }) {
-  const wordFill = onDark ? "fill-[#FAFAFF]" : "fill-[#141329] dark:fill-[#FAFAFF]";
+  const wordFill = onDark ? "fill-[#FAFAFF]" : "fill-[#141329]#FAFAFF]";
 
   if (collapsed) {
     return (

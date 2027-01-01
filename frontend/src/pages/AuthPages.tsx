@@ -47,45 +47,38 @@ function passwordStrength(pw: string) {
 function SplitAuthShell({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
   return (
     <div className="grid min-h-screen lg:grid-cols-12 bg-background">
-      {/* Left 55% immersive dark animated panel */}
-      <div className="relative hidden overflow-hidden bg-[#08090E] text-[#F8FAFC] lg:col-span-7 lg:flex lg:flex-col lg:justify-between lg:p-12">
-        <AuroraBackground />
+      {/* Left 55% clean white/lavender editorial panel */}
+      <div className="relative hidden overflow-hidden border-r border-[#E9EAF0] bg-[#F7F8FC] text-[#101828] lg:col-span-6 lg:flex lg:flex-col lg:justify-between lg:p-12">
+        <div className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#EDE9FE]/80 blur-[90px]" />
         <div className="relative z-10 flex items-center justify-between">
           <Link to="/">
-            <AppLogo size={38} onDark />
+            <AppLogo size={34} animateOnMount={false} />
           </Link>
-          <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors">
+          <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#667085] hover:text-[#101828] transition-colors">
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Home
           </Link>
         </div>
 
-        <div className="relative z-10 my-auto text-center">
-          <Suspense fallback={<div className="h-[340px]" />}>
-            <IntelligentOrb3D />
-          </Suspense>
-          <div className="mt-4 font-display text-2xl font-bold tracking-tight text-white">
-            <RotatingText
-              items={[
-                "Every resume tells a story.",
-                "Discover skills beyond keywords.",
-                "Make recruitment more intelligent.",
-              ]}
-              className="[&_span]:text-[#22D3EE]"
-            />
-          </div>
-          <p className="mx-auto mt-3 max-w-md text-xs text-slate-400">
-            Explainable candidate matching, PII-redacted processing, and strict organization-level isolation.
+        <div className="relative z-10 my-auto max-w-md space-y-4">
+          <span className="inline-flex rounded-full border border-[#E9EAF0] bg-white px-3 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#635BFF]">
+            Account Security
+          </span>
+          <h2 className="font-display text-4xl font-extrabold leading-tight tracking-tight text-[#101828]">
+            Hiring made beautifully simple.
+          </h2>
+          <p className="text-sm leading-relaxed text-[#667085]">
+            Securely verify your email, reset passwords, and manage your TalentLens AI workspace.
           </p>
         </div>
 
-        <div className="relative z-10 flex items-center justify-between font-mono text-[10px] text-slate-500">
-          <span>INTELLIGENT GLASS UI</span>
+        <div className="relative z-10 flex items-center justify-between font-mono text-[10px] text-[#667085]">
+          <span>PURE WHITE WORKSPACE</span>
           <span>HUMAN-IN-THE-LOOP AI</span>
         </div>
       </div>
 
       {/* Right 45% clean form */}
-      <div className="flex flex-col items-center justify-center p-6 sm:p-10 lg:col-span-5">
+      <div className="flex flex-col items-center justify-center p-6 sm:p-10 lg:col-span-6">
         <div className="mb-6 lg:hidden">
           <Link to="/"><AppLogo size={34} /></Link>
         </div>
@@ -146,7 +139,7 @@ export function LoginPage() {
         <div>
           <div className="mb-1.5 flex items-center justify-between">
             <label className="text-xs font-medium">Password</label>
-            <Link to="/forgot-password" className="text-xs font-medium text-[#7657FF] hover:underline dark:text-[#967BFF]">
+            <Link to="/forgot-password" className="text-xs font-medium text-[#7657FF] hover:underline#967BFF]">
               Forgot password?
             </Link>
           </div>
@@ -171,7 +164,7 @@ export function LoginPage() {
 
         <Button
           type="submit"
-          className="h-11 w-full rounded-xl bg-[#7657FF] text-white shadow-lg shadow-[#7657FF]/25 hover:bg-[#6544F5] dark:bg-[#967BFF] dark:text-[#08090E]"
+          className="h-11 w-full rounded-xl bg-[#7657FF] text-white shadow-lg shadow-[#7657FF]/25 hover:bg-[#6544F5]#967BFF]#08090E]"
           disabled={submitting || success}
         >
           {success ? (
@@ -188,7 +181,7 @@ export function LoginPage() {
 
       <p className="mt-6 text-center text-xs text-muted-foreground">
         New to TalentLens AI?{" "}
-        <Link to="/register" className="font-semibold text-[#7657FF] hover:underline dark:text-[#967BFF]">
+        <Link to="/register" className="font-semibold text-[#7657FF] hover:underline#967BFF]">
           Create recruiter account
         </Link>
       </p>
@@ -294,7 +287,7 @@ export function RegisterPage() {
         {errors.agreed_to_terms && <p className="text-xs text-rose-500">{errors.agreed_to_terms.message}</p>}
         <Button
           type="submit"
-          className="h-11 w-full rounded-xl bg-[#7657FF] text-white shadow-lg shadow-[#7657FF]/25 hover:bg-[#6544F5] dark:bg-[#967BFF] dark:text-[#08090E]"
+          className="h-11 w-full rounded-xl bg-[#7657FF] text-white shadow-lg shadow-[#7657FF]/25 hover:bg-[#6544F5]#967BFF]#08090E]"
           disabled={submitting}
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -303,7 +296,7 @@ export function RegisterPage() {
       </form>
       <p className="mt-5 text-center text-xs text-muted-foreground">
         Already have an account?{" "}
-        <Link to="/login" className="font-semibold text-[#7657FF] hover:underline dark:text-[#967BFF]">
+        <Link to="/login" className="font-semibold text-[#7657FF] hover:underline#967BFF]">
           Sign in
         </Link>
       </p>

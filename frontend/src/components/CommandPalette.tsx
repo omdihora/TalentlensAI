@@ -60,13 +60,6 @@ export function CommandPalette({
       { id: "compare", group: "Navigation", label: "Compare Candidates", icon: GitCompare, run: () => navigate("/compare") },
       { id: "reports", group: "Navigation", label: "Reports & Exports", icon: BarChart3, run: () => navigate("/reports") },
       { id: "settings", group: "Navigation", label: "Settings", icon: Settings, run: () => navigate("/settings") },
-      {
-        id: "theme",
-        group: "Preferences",
-        label: `Switch to ${theme === "dark" ? "Light" : "Dark"} Mode`,
-        icon: theme === "dark" ? Sun : Moon,
-        run: () => toggleTheme(),
-      },
     ];
     if (user?.role === "admin") {
       base.push({
@@ -141,7 +134,7 @@ export function CommandPalette({
                       item.run();
                       onClose();
                     }}
-                    className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm transition-colors hover:bg-[#7657FF]/10 hover:text-[#7657FF] dark:hover:text-[#967BFF]"
+                    className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm transition-colors hover:bg-[#7657FF]/10 hover:text-[#7657FF]#967BFF]"
                   >
                     <span className="flex items-center gap-2.5">
                       <item.icon className="h-4 w-4 opacity-75" />

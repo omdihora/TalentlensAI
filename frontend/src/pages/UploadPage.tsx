@@ -144,13 +144,13 @@ export function UploadPage() {
           >
             <motion.div
               animate={{ rotate: isDragActive ? -14 : -8, y: isDragActive ? -12 : 0 }}
-              className="absolute left-2 top-1 h-16 w-12 rounded-lg border border-border bg-white/90 dark:bg-[#1E2030] shadow-md flex items-center justify-center font-mono text-[9px] font-bold text-[#7657FF]"
+              className="absolute left-2 top-1 h-16 w-12 rounded-lg border border-border bg-white/90#1E2030] shadow-md flex items-center justify-center font-mono text-[9px] font-bold text-[#7657FF]"
             >
               PDF
             </motion.div>
             <motion.div
               animate={{ rotate: isDragActive ? 14 : 8, y: isDragActive ? -12 : 0 }}
-              className="absolute right-2 top-1 h-16 w-12 rounded-lg border border-border bg-white/90 dark:bg-[#1E2030] shadow-md flex items-center justify-center font-mono text-[9px] font-bold text-[#22D3EE]"
+              className="absolute right-2 top-1 h-16 w-12 rounded-lg border border-border bg-white/90#1E2030] shadow-md flex items-center justify-center font-mono text-[9px] font-bold text-[#22D3EE]"
             >
               PDF
             </motion.div>
@@ -171,7 +171,7 @@ export function UploadPage() {
           </p>
 
           {uploading && (
-            <div className="mx-auto mt-5 flex w-48 items-center justify-center gap-2 rounded-full bg-[#7657FF]/15 px-3 py-1 font-mono text-[11px] font-semibold text-[#7657FF] dark:text-[#22D3EE]">
+            <div className="mx-auto mt-5 flex w-48 items-center justify-center gap-2 rounded-full bg-[#7657FF]/15 px-3 py-1 font-mono text-[11px] font-semibold text-[#7657FF]#22D3EE]">
               <ScanLine className="h-3.5 w-3.5 animate-pulse" /> Scanning & Parsing...
             </div>
           )}
@@ -180,7 +180,7 @@ export function UploadPage() {
         {/* Target Job Description Selector */}
         <Card className="lg:col-span-4 glass-surface rounded-3xl p-6 flex flex-col justify-between">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-[#7657FF] dark:text-[#22D3EE]">
+            <p className="font-mono text-[10px] uppercase tracking-widest text-[#7657FF]#22D3EE]">
               Pipeline Target
             </p>
             <h3 className="mt-1 font-display text-lg font-bold">Auto-Match Job</h3>
@@ -268,7 +268,7 @@ export function UploadPage() {
                   </td>
                   <td className="px-6 py-3.5 text-xs">
                     {r.candidate_id ? (
-                      <Link to={`/candidates/${r.candidate_id}`} className="font-semibold text-[#7657FF] hover:underline dark:text-[#967BFF]">
+                      <Link to={`/candidates/${r.candidate_id}`} className="font-semibold text-[#7657FF] hover:underline#967BFF]">
                         {r.candidate_name}
                       </Link>
                     ) : "—"}
